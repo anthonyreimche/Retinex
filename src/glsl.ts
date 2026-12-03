@@ -1291,12 +1291,15 @@ export function passProgram(pass: PassId): PassProgram {
 
 /** The inline reads its own result sampler (`resultSampler`), so a stage that
  *  drew nothing this frame (no texture unit, a refused target) leaves lin as
- *  it was: only a result carrying the sentinel moves it. */
+ *  it was: only a result carrying the sentinel moves it. The host keeps a
+ *  stage that has woken in the program, with its last result, after it goes
+ *  dormant, so the sentinel alone would keep drawing that result once the
+ *  tool is off: the `on` uniform gates it. */
 export function inlineGlsl(resultSampler: string): string {
   return `
 {
   vec4 rtResult = textureLod(${resultSampler}, srcUv, 0.0);
-  if (abs(rtResult.a - (${lit(RESULT_SENTINEL)})) < 0.5) {
+  if (on && abs(rtResult.a - (${lit(RESULT_SENTINEL)})) < 0.5) {
     vec3 rtX = uApplyBaseCurve ? vec3(rtUnbaseInline(lin.r), rtUnbaseInline(lin.g), rtUnbaseInline(lin.b)) : lin;
     lin += uApplyBaseCurve ? baselineTone(rtX + rtResult.rgb) - baselineTone(rtX) : rtResult.rgb;
   }

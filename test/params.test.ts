@@ -34,6 +34,14 @@ describe("the bag", () => {
     expect(() => bagPatch(readParams({ [qualified("gamma")]: 4.6, [qualified("on")]: true }))).not.toThrow();
   });
 
+  it("snaps sliders to their steps", () => {
+    expect(readParams({ [qualified("gammaValue")]: 1.2345 }).gammaValue).toBe(1.23);
+    expect(readParams({ [qualified("gammaSlope")]: 3.06 }).gammaSlope).toBe(3.1);
+    expect(readParams({ [qualified("strength")]: 20.5 }).strength).toBe(21);
+    expect(readParams({ [qualified("offset")]: -0.4 }).offset).toBe(0);
+    expect(readParams({ [qualified("gammaValue")]: 1.3 }).gammaValue).toBe(1.3);
+  });
+
   it("packs curves to a fixed size and back", () => {
     const curve = [1, 0, 0.5, 0.35, 0.35, 1, 0.5, 0.35, 0.35];
     expect(packCurve("transmissionCurve", curve)).toHaveLength(100);

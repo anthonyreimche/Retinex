@@ -569,7 +569,7 @@ procparams.cc 674-748). Visibility mirrors retinex.cc 732-760, 1127-1255.
 | L=f(L) / L=f(L), HSL | `lightnessCurve` / `lightnessCurveHsl` | diagonal curve | linear | Advanced, by colour space ("Equalizer") |
 | Strength=f(H) | `hueCurve` | flat periodic curve, hue bar | linear | Advanced, Process Standard |
 | Gamma, Free gamma, Free gamma slope | `gamma`, `gammaValue`, `gammaSlope` | None…Free; 0.6-3; 1-20 | None, 1.3, 3 | Advanced; Free |
-| Iterations, Gaussian / Transmission / Strength gradient | `iterations`, `scaleGradient`, `transmissionGradient`, `strengthGradient` | 1-5; −1-6; −2-2; −2-2 | 1, 3, 1, 1 | Advanced, Process not Unsharp/Mask; gradients greyed at 1 iteration |
+| Iterations, Gaussian / Transmission / Strength gradient | `iterations`, `scaleGradient`, `transmissionGradient`, `strengthGradient` | 1-5; −1-6; −2-2; −2-2 | 1, 3, 1, 1 | Advanced, Process not Unsharp/Mask; gradients greyed at 1 iteration (Slider `disabled`) |
 | Transmission map | `transmissionCurve` | flat curve | RawTherapee's | Advanced, Process not Unsharp/Mask |
 | Scale / Threshold | `scales` / `threshold` | 1-8 / 2-100 | 3 / 8 | always / Process not Unsharp/Mask |
 | Transmission median filter | `median` | Toggle | off | Advanced, Process not Unsharp/Mask |
@@ -593,11 +593,20 @@ not), used for drawing, for the passes' tables and by `rtref.ts`.
 
 ### 3.3 Curve editing UI
 
-`Graph.tsx`, in Colour Zones' look: canvas, grid, identity line, the curve as
-the passes apply it, nodes; drag, click to add, right-click to remove,
-double-click to reset; a type `Select` per curve; flat curves show the
-selected node's tangents as two `NumberInput`s; parametric curves show four
-region sliders and three split points; the Strength=f(H) graph has a hue bar.
+`Graph.tsx`, on core's `api.components.NodeCurveEditor` (Safelight 3.2.9),
+which draws and owns the gestures: `evaluate` is the curve as the passes apply
+it, flat curves pass their identity as `baseline`, the Strength=f(H) graph is
+`periodic` with a hue `axisGradient`, and the node limits are the bag's (33
+diagonal, 24 flat; 2 and 1 kept; 0.001 apart). A type `Select` per curve
+(picking the type a curve already has changes nothing; picking its default's
+type starts it from the default, as the original's editor keeps a profile's
+curve per type, rather than level at the identity, where the transmission and
+gain curves would read as off);
+flat curves show the tangents of the node a click picks (hit-tested on the
+plot the editor hands `paintOverlay`) or a gesture last added or moved, as two
+`NumberInput`s, hidden when the editor's Page Up, Page Down, Home or End
+selects a node it doesn't name; parametric curves show four region sliders and three split
+points. Slider tooltips use the Slider's `title`.
 
 ### 3.4 Derived bag values
 
@@ -856,11 +865,11 @@ backends agree.
 - `test/reference/chain.test.ts` (7): `gpu-chain.ts`, the CPU model of the
   passes' blur chain, through the whole of Retinex against RawTherapee's exact
   boxes (Radius 10-80, 640 × 400 and 1600 × 1000, p99 < 0.05 L*).
-- `test/schedule.test.ts` (20), `test/params.test.ts` (8),
+- `test/schedule.test.ts` (20), `test/params.test.ts` (9),
   `test/stage.test.ts` (16, with the per-helper fetch budget),
-  `test/panel.test.tsx` (20), `test/activate.test.ts` (8),
-  `test/curve-edit.test.ts` (8), `test/graph.test.tsx` (9, a stubbed canvas
-  context), `test/bundle.test.ts` (4).
+  `test/panel.test.tsx` (25), `test/activate.test.ts` (8),
+  `test/curve-edit.test.ts` (5), `test/graph.test.tsx` (12, a stubbed
+  `NodeCurveEditor`), `test/bundle.test.ts` (4).
 - `test/gpu/retinex.webgl.test.ts` (36, `npm run test:gpu`, SwiftShader;
   arguments go on to vitest, e.g. `npm run test:gpu -- -t "5 iterations"`).
 - Hardware timing and D3D11 accuracy: a scratch spec in the core checkout's
@@ -868,8 +877,8 @@ backends agree.
 
 ## 7. Package
 
-`D:\Repositories\Safelight Project\Retinex`: id `retinex`, version 1.0.1,
-`minAppVersion` 3.2.5, repository `anthonyreimche/Retinex` (assumed),
+`D:\Repositories\Safelight Project\Retinex`: id `retinex`, version 1.0.3,
+`minAppVersion` 3.2.9, repository `anthonyreimche/Retinex` (assumed),
 GPL-3.0-or-later. `src/`: `index.tsx`, `stage.ts`, `glsl.ts`, `schedule.ts`,
 `model.ts`, `rt-plan.ts`, `curves.ts`, `curve-edit.ts`, `params.ts`,
 `view.ts`, `Panel.tsx`, `Graph.tsx`, `rt.ts`, `safelight.d.ts`. `test/`: as §6,

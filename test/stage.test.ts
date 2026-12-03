@@ -33,6 +33,11 @@ describe("the stage", () => {
     expect(stage.glsl).not.toMatch(/rtResult\.a\s*</);
   });
 
+  it("moves lin only while the tool is on, so an idle result the host keeps never draws", () => {
+    expect(stage.uniforms.find((u) => u.key === "on")?.glslType).toBe("bool");
+    expect(stage.glsl).toMatch(/if \(on && abs\(rtResult\.a - \(-10000\.0\)\) < 0\.5\)/);
+  });
+
   it("marks every plan array a pass reads with the layout's version, and each pass checks its own", () => {
     const d = derive(full({}));
     expect(DERIVED_MARK).toBe(1001);

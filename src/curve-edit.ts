@@ -1,9 +1,9 @@
 // Retinex, a Safelight extension (GPL-3.0-or-later).
 //
-// Editing a RawTherapee curve as its profile lists it: the graph's gestures
-// (move, add, remove a node, set a flat node's tangents), switching a curve's
-// type, and the curve as the graph draws it, through curves.ts, so what is
-// drawn is what is applied.
+// A RawTherapee curve as its profile lists it, for the graph: its nodes and
+// back, a flat node's tangents, switching a curve's type, the limits the bag's
+// packed lists hold, and the curve as the graph draws it, through curves.ts,
+// so what is drawn is what is applied. Core's editor makes the node gestures.
 
 import { DCT, DiagonalCurve, FCT, FlatCurve } from "./curves";
 
@@ -53,38 +53,7 @@ export const MAX_NODES = { flat: 24, diagonal: 33 } as const;
 /** The least distance in x between two nodes. */
 export const MIN_GAP = 1e-3;
 
-/** How far an arrow key moves a node. */
-export const KEY_STEP = 0.01;
-
 const clamp01 = (v: number): number => Math.min(Math.max(v, 0), 1);
-
-/** Node k moved to (x, y), kept between its neighbours. */
-export function moveNode(curve: readonly number[], flat: boolean, k: number, x: number, y: number): number[] {
-  const nodes = nodesOf(curve, flat);
-  if (!nodes[k]) return [...curve];
-  const lo = k > 0 ? nodes[k - 1].x + MIN_GAP : 0;
-  const hi = k < nodes.length - 1 ? nodes[k + 1].x - MIN_GAP : 1;
-  nodes[k] = { ...nodes[k], x: Math.min(Math.max(x, lo), hi), y: clamp01(y) };
-  return withNodes(curve[0], nodes, flat);
-}
-
-/** A node added at (x, y), clamped to the unit square; its index in the new
- *  curve, or -1 when the curve is full or a node sits within MIN_GAP of x. */
-export function addNode(curve: readonly number[], flat: boolean, x: number, y: number): { curve: number[]; index: number } {
-  const nodes = nodesOf(curve, flat);
-  const at = clamp01(x);
-  if (nodes.length >= (flat ? MAX_NODES.flat : MAX_NODES.diagonal) || nodes.some((n) => Math.abs(n.x - at) < MIN_GAP)) return { curve: [...curve], index: -1 };
-  const node: Node = { x: at, y: clamp01(y), left: 0.35, right: 0.35 };
-  const next = withNodes(curve[0], [...nodes, node], flat);
-  return { curve: next, index: nodesOf(next, flat).findIndex((n) => n.x === node.x) };
-}
-
-/** Node k removed; a diagonal curve keeps two, a flat one one. */
-export function removeNode(curve: readonly number[], flat: boolean, k: number): number[] {
-  const nodes = nodesOf(curve, flat);
-  if (nodes.length <= (flat ? 1 : 2)) return [...curve];
-  return withNodes(curve[0], nodes.filter((_, i) => i !== k), flat);
-}
 
 /** A flat node's tangents. */
 export function setTangents(curve: readonly number[], k: number, left: number, right: number): number[] {

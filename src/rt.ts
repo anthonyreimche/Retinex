@@ -18,9 +18,9 @@ export interface DevelopStore {
 }
 
 export type Host = Pick<SafelightAPI, "react" | "registerPanel" | "registerProcessingStage"> & {
-  components: Pick<SafelightAPI["components"], "Slider">;
+  components: Pick<SafelightAPI["components"], "Slider" | "NodeCurveEditor">;
   ui: Pick<SafelightAPI["ui"], "Button" | "Field" | "NumberInput" | "Row" | "Section" | "SegmentedControl" | "Select" | "Stack" | "Toggle">;
-  develop: Pick<SafelightAPI["develop"], "useParamScope" | "setViewValues">;
+  develop: Pick<SafelightAPI["develop"], "useParamScope" | "setViewValues" | "prewarmStages" | "onSourcePixels">;
   stores: { useDevelopStore: DevelopStore };
 };
 

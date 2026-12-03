@@ -18,6 +18,7 @@ import {
   SPACES,
   derive,
   drawCounts,
+  snapTo,
   type CurveKey,
   type NumericKey,
   type Params,
@@ -47,7 +48,7 @@ export const VIEW_KEY = "view";
  *  that a view change with more iterations leaves P1's kept result alone. */
 export const VIEW_P1_KEY = "viewP1";
 
-export const CHOICES: Record<ChoiceKey, readonly string[]> = {
+export const CHOICES: { readonly [K in ChoiceKey]: readonly Params[K][] } = {
   method: METHODS,
   space: SPACES,
   gamma: GAMMAS,
@@ -97,6 +98,16 @@ export type Patch = Record<string, number | boolean | number[] | undefined>;
 
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
+const setChoice = <K extends ChoiceKey>(out: Params, key: K, index: number): void => {
+  const options: readonly Params[K][] = CHOICES[key];
+  if (index >= 0 && index < options.length) out[key] = options[index];
+};
+
+const choiceIndex = <K extends ChoiceKey>(p: Params, key: K): number => {
+  const options: readonly Params[K][] = CHOICES[key];
+  return options.indexOf(p[key]);
+};
+
 /** The edit in `bag`; a missing or malformed value reads as the default. */
 export function readParams(bag: Bag): Params {
   const out: Params = { ...DEFAULT_PARAMS };
@@ -107,13 +118,11 @@ export function readParams(bag: Bag): Params {
   }
   for (const key of CHOICE_KEYS) {
     const v = bag[qualified(key)];
-    const options = CHOICES[key];
-    const index = finite(v) ? Math.round(v) : -1;
-    if (index >= 0 && index < options.length) (out[key] as string) = options[index];
+    setChoice(out, key, finite(v) ? Math.round(v) : -1);
   }
   for (const key of NUMERIC_KEYS) {
     const v = bag[qualified(key)];
-    if (finite(v)) out[key] = Math.min(Math.max(v, RANGES[key].min), RANGES[key].max);
+    if (finite(v)) out[key] = snapTo(v, RANGES[key]);
   }
   for (const key of CURVE_KEYS) {
     const curve = unpackCurve(key, bag[qualified(key)]);
@@ -125,7 +134,7 @@ export function readParams(bag: Bag): Params {
 /** A param as the bag holds it. */
 export function bagValue(p: Params, key: EditKey): number | boolean | number[] {
   if ((SWITCH_KEYS as readonly string[]).includes(key)) return p[key as SwitchKey];
-  if ((CHOICE_KEYS as readonly string[]).includes(key)) return CHOICES[key as ChoiceKey].indexOf(p[key as ChoiceKey]);
+  if ((CHOICE_KEYS as readonly string[]).includes(key)) return choiceIndex(p, key as ChoiceKey);
   if ((CURVE_KEYS as readonly string[]).includes(key)) return packCurve(key as CurveKey, p[key as CurveKey]);
   return p[key as NumericKey];
 }

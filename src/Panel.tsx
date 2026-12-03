@@ -14,7 +14,7 @@
 import { DCT, FCT } from "./curves";
 import { startCurve } from "./curve-edit";
 import { CurveGraph } from "./Graph";
-import { DEFAULT_PARAMS, RANGES, VIEWS, type CurveKey, type NumericKey, type Params } from "./model";
+import { DEFAULT_PARAMS, RANGES, VIEWS, snapTo, type CurveKey, type NumericKey, type Params } from "./model";
 import { editPatch, readParams, type EditKey } from "./params";
 import { React, api } from "./rt";
 import { LABELS } from "./stage";
@@ -66,7 +66,31 @@ const FLAT_TYPES = [
   { value: String(FCT.controlPoints), label: "Control points" },
 ];
 const PARAMETRIC = ["Highlights", "Lights", "Darks", "Shadows"];
-const SPLITS = ["Shadows split", "Midtones split", "Highlights split"];
+/** Each split's slider label and its full name, which history keeps. */
+const SPLITS = [
+  { label: "Low split", name: "Shadows split" },
+  { label: "Mid split", name: "Midtones split" },
+  { label: "High split", name: "Highlights split" },
+];
+const SPLIT_RANGE = { min: 5, max: 95, step: 1 };
+
+/** Slider labels that stay on one line in core's 80 px label column under
+ *  Larger text, as the core panels' do, and are distinct from each other and
+ *  from the choices and the parametric curves' sliders, since core's Slider
+ *  takes its accessible name from the label; LABELS keeps the full names for
+ *  the uniforms, the history steps and the tooltips. */
+const SLIDER_LABELS: Partial<Record<NumericKey, string>> = {
+  highlightThreshold: "Highlight",
+  maskHighlights: "Mask highs",
+  maskHighlightsWidth: "Highs width",
+  maskShadows: "Mask lows",
+  maskShadowsWidth: "Lows width",
+  gammaValue: "Free gamma",
+  gammaSlope: "Slope",
+  scaleGradient: "Gaussian",
+  transmissionGradient: "Transmission",
+  strengthGradient: "Mix gradient",
+};
 
 /** Tooltips, by control. */
 export const TIPS: Partial<Record<NumericKey | "method" | "space" | "gamma" | "maskMethod" | "view", string>> = {
@@ -83,6 +107,16 @@ export const TIPS: Partial<Record<NumericKey | "method" | "space" | "gamma" | "m
   threshold: "Limits how far a pixel may differ from its surroundings in each blur. Higher values allow stronger local changes.",
   iterations: "Runs Retinex again on its own result, up to five times. The gradients then change the radius, the transmission and the strength from one run to the next.",
   offset: "Moves the result's lightness up or down.",
+  highlightThreshold: "Highlight threshold: sizes the blurs Highlight and Highlights+ compare each pixel with.",
+  maskHighlights: "Highlights: how much the mask's highlights are toned down.",
+  maskHighlightsWidth: "Highlights tonal width: how far the mask's highlights reach down into the midtones.",
+  maskShadows: "Shadows: how much the mask's shadows are lifted.",
+  maskShadowsWidth: "Shadows tonal width: how far the mask's shadows reach up into the midtones.",
+  gammaValue: "Free gamma: the gamma applied before Retinex and undone after it.",
+  gammaSlope: "Free gamma slope: the slope of the gamma's linear toe, near black.",
+  scaleGradient: "Gaussian gradient: how the radius and the number of blurs change from one iteration to the next.",
+  transmissionGradient: "Transmission gradient: how the contrast and the threshold change from one iteration to the next.",
+  strengthGradient: "Strength gradient: how the strength changes from one iteration to the next.",
 };
 
 /** What switching to Standard resets (retinex.cc 713-729). */
@@ -94,31 +128,35 @@ export function RetinexPanel() {
   const scope = api.develop.useParamScope();
   const p = readParams(scope.getParams());
   const view = useView();
+  // A hint before the renderer holds the photo is dropped, so a panel open
+  // before the photo hints again once the photo's source reaches the renderer.
+  React.useEffect(() => {
+    api.develop.prewarmStages();
+    return api.develop.onSourcePixels(() => {
+      if (!readParams(scope.getParams()).on) api.develop.prewarmStages();
+    });
+  }, []);
 
   const current = (): Params => readParams(scope.getParams());
   const write = (next: Params, keys: readonly EditKey[]) => scope.setParams(editPatch(next, keys));
   const commit = (what: string) => scope.commit(`${TITLE}: ${what}`);
 
-  const slider = (key: NumericKey) => {
+  const slider = (key: NumericKey, disabled = false) => {
     const range = RANGES[key];
-    const control = (
+    return (
       <Slider
-        label={LABELS[key]}
+        key={key}
+        label={SLIDER_LABELS[key] ?? LABELS[key]}
+        title={TIPS[key]}
+        disabled={disabled}
         value={p[key]}
         min={range.min}
         max={range.max}
         step={range.step}
         defaultValue={DEFAULT_PARAMS[key]}
-        onChange={(v) => write({ ...current(), [key]: Math.min(Math.max(v, range.min), range.max) }, [key])}
+        onChange={(v) => write({ ...current(), [key]: snapTo(v, range) }, [key])}
         onCommit={() => commit(LABELS[key].toLowerCase())}
       />
-    );
-    return TIPS[key] ? (
-      <div key={key} title={TIPS[key]}>
-        {control}
-      </div>
-    ) : (
-      <React.Fragment key={key}>{control}</React.Fragment>
     );
   };
 
@@ -150,7 +188,9 @@ export function RetinexPanel() {
             value={String(type)}
             options={flat ? FLAT_TYPES : DIAGONAL_TYPES}
             onChange={(v) => {
-              write({ ...current(), [key]: startCurve(Number(v), flat, identity) }, [key]);
+              const picked = Number(v);
+              if (picked === (current()[key][0] ?? 0)) return;
+              write({ ...current(), [key]: curveStart(key, picked, flat, identity) }, [key]);
               commit(label);
             }}
           />
@@ -185,33 +225,35 @@ export function RetinexPanel() {
       write({ ...current(), [key]: next }, [key]);
     };
     return (
-      <Stack gap={4}>
+      <Stack gap={2}>
         {PARAMETRIC.map((name, k) => (
           <Slider
             key={name}
             label={name}
-            value={value[4 + k] ?? 0}
+            value={Math.round(value[4 + k] ?? 0)}
             min={-100}
             max={100}
             step={1}
             defaultValue={0}
-            onChange={(v) => set(4 + k, v)}
+            onChange={(v) => set(4 + k, Math.round(Math.min(Math.max(v, -100), 100)))}
             onCommit={() => commit(`${LABELS[key]} ${name.toLowerCase()}`)}
           />
         ))}
-        {SPLITS.map((name, k) => (
+        {SPLITS.map(({ label, name }, k) => (
           <Slider
             key={name}
-            label={name}
+            label={label}
+            title={name}
             value={Math.round((value[1 + k] ?? 0) * 100)}
-            min={5}
-            max={95}
-            step={1}
+            min={SPLIT_RANGE.min}
+            max={SPLIT_RANGE.max}
+            step={SPLIT_RANGE.step}
             defaultValue={[25, 50, 75][k]}
             onChange={(v) => {
+              const split = snapTo(v, SPLIT_RANGE) / 100;
               const splits = [value[1], value[2], value[3]];
-              splits[k] = v / 100;
-              if (splits[0] < splits[1] && splits[1] < splits[2]) set(1 + k, v / 100);
+              splits[k] = split;
+              if (splits[0] < splits[1] && splits[1] < splits[2]) set(1 + k, split);
             }}
             onCommit={() => commit(`${LABELS[key]} ${name.toLowerCase()}`)}
           />
@@ -225,14 +267,8 @@ export function RetinexPanel() {
   const maskOrUnsharp = view === "mask" || view === "unsharp";
   const highlightMethod = p.method === "highlight" || p.method === "highlightsPlus";
 
-  const gradient = (key: NumericKey) => (
-    <div key={key} aria-disabled={p.iterations <= 1} style={p.iterations <= 1 ? { opacity: 0.45, pointerEvents: "none" } : undefined}>
-      {slider(key)}
-    </div>
-  );
-
   return (
-    <Stack gap={6} style={{ padding: 8 }}>
+    <Stack gap={6} style={{ padding: 12 }}>
       <Toggle
         checked={p.on}
         label={LABELS.on}
@@ -250,7 +286,8 @@ export function RetinexPanel() {
         ]}
         onChange={(v) => {
           const on = v === "advanced";
-          const next: Params = on ? { ...current(), advanced: true } : { ...current(), ...pick(DEFAULT_PARAMS, STANDARD_RESET), advanced: false };
+          const next: Params = { ...current(), advanced: on };
+          if (!on) for (const key of STANDARD_RESET) copyKey(next, DEFAULT_PARAMS, key);
           write(next, on ? ["advanced"] : ["advanced", ...STANDARD_RESET]);
           if (!on) setView("standard");
           commit(on ? "advanced" : "standard");
@@ -258,17 +295,19 @@ export function RetinexPanel() {
       />
       {choice("method", METHOD_OPTIONS)}
       {choice("space", SPACE_OPTIONS)}
-      {slider("strength")}
-      {slider("radius")}
-      {slider("contrast")}
-      {highlightMethod ? slider("highlightThreshold") : null}
-      {p.method === "highlightsPlus" ? (
-        <>
-          {slider("protectFrom")}
-          {slider("protectSoftness")}
-          {slider("protectAmount")}
-        </>
-      ) : null}
+      <Stack gap={2}>
+        {slider("strength")}
+        {slider("radius")}
+        {slider("contrast")}
+        {highlightMethod ? slider("highlightThreshold") : null}
+        {p.method === "highlightsPlus" ? (
+          <>
+            {slider("protectFrom")}
+            {slider("protectSoftness")}
+            {slider("protectAmount")}
+          </>
+        ) : null}
+      </Stack>
       {advanced ? (
         <Field label="Process">
           <Select
@@ -290,11 +329,13 @@ export function RetinexPanel() {
             {p.maskMethod !== "none" ? (
               <>
                 {curve("maskCurve", false, false, 0)}
-                {slider("maskHighlights")}
-                {slider("maskHighlightsWidth")}
-                {slider("maskShadows")}
-                {slider("maskShadowsWidth")}
-                {p.maskMethod === "gaussian" ? slider("maskRadius") : null}
+                <Stack gap={2}>
+                  {slider("maskHighlights")}
+                  {slider("maskHighlightsWidth")}
+                  {slider("maskShadows")}
+                  {slider("maskShadowsWidth")}
+                  {p.maskMethod === "gaussian" ? slider("maskRadius") : null}
+                </Stack>
               </>
             ) : null}
           </Stack>
@@ -309,29 +350,31 @@ export function RetinexPanel() {
                 {plainView ? curve("hueCurve", true, true, 0.5, true) : null}
                 {choice("gamma", GAMMA_OPTIONS)}
                 {p.gamma === "free" ? (
-                  <>
+                  <Stack gap={2}>
                     {slider("gammaValue")}
                     {slider("gammaSlope")}
-                  </>
+                  </Stack>
                 ) : null}
               </Stack>
             </Section>
           ) : null}
           {advanced && !maskOrUnsharp ? (
             <Section title="Tone mapping">
-              <Stack gap={6}>
+              <Stack gap={2}>
                 {slider("iterations")}
-                {gradient("scaleGradient")}
-                {gradient("transmissionGradient")}
-                {gradient("strengthGradient")}
+                {slider("scaleGradient", p.iterations <= 1)}
+                {slider("transmissionGradient", p.iterations <= 1)}
+                {slider("strengthGradient", p.iterations <= 1)}
               </Stack>
             </Section>
           ) : null}
           <Section title="Transmission">
             <Stack gap={6}>
               {advanced && !maskOrUnsharp ? curve("transmissionCurve", true, false, 0) : null}
-              {slider("scales")}
-              {!maskOrUnsharp ? slider("threshold") : null}
+              <Stack gap={2}>
+                {slider("scales")}
+                {!maskOrUnsharp ? slider("threshold") : null}
+              </Stack>
               {advanced && !maskOrUnsharp ? (
                 <Toggle
                   checked={p.median}
@@ -367,8 +410,12 @@ export function RetinexPanel() {
   );
 }
 
-function pick(p: Params, keys: readonly EditKey[]): Partial<Params> {
-  const out: Partial<Params> = {};
-  for (const key of keys) (out as Record<string, unknown>)[key] = p[key];
-  return out;
-}
+/** A curve's own default when the type picked is its default's, as the
+ *  original's editor keeps a profile's curve per type; otherwise the type's
+ *  start. */
+const curveStart = (key: CurveKey, type: number, flat: boolean, identity: number): number[] =>
+  DEFAULT_PARAMS[key][0] === type ? [...DEFAULT_PARAMS[key]] : startCurve(type, flat, identity);
+
+const copyKey = <K extends EditKey>(to: Params, from: Params, key: K): void => {
+  to[key] = from[key];
+};

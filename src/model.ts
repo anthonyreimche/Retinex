@@ -93,6 +93,14 @@ export const RANGES: Record<NumericKey, { min: number; max: number; step: number
   offset: { min: -1000, max: 5000, step: 1 },
 };
 
+/** `v` clamped to `range` and snapped to its step, as core's Slider snaps a
+ *  drag: the Slider prints its value unrounded. */
+export const snapTo = (v: number, range: { min: number; max: number; step: number }): number => {
+  const clamped = Math.min(Math.max(v, range.min), range.max);
+  const decimals = (String(range.step).split(".")[1] ?? "").length;
+  return Number((Math.round((clamped - range.min) / range.step) * range.step + range.min).toFixed(decimals));
+};
+
 /** procparams.cc 674-748. */
 export const DEFAULT_TRANSMISSION = [FCT.controlPoints, 0, 0.5, 0.35, 0.35, 0.6, 0.75, 0.35, 0.35, 1, 0.5, 0.35, 0.35];
 export const DEFAULT_GAIN = [FCT.controlPoints, 0, 0.1, 0.35, 0, 0.25, 0.25, 0.35, 0.35, 0.7, 0.25, 0.35, 0.35, 1, 0.1, 0, 0];

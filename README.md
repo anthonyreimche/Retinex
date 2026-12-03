@@ -26,8 +26,8 @@ other photos.
 - **Strength** (0 to 100, default 20), **Radius** (6 to 100, default 80, in
   pixels of the full photo), **Contrast** (50 to 500, default 200; lower
   means more local contrast).
-- **Highlight threshold** (1 to 20, default 4): sizes the High-type methods'
-  scales.
+- **Highlight** (the highlight threshold, 1 to 20, default 4): sizes the
+  High-type methods' scales.
 - Highlights+ only: **Protect from** (L\*, default 70), **Softness** (L\*,
   default 20) and **Protection** (%, default 100). Above *Protect from*, the
   strength eases off smoothly; at *Protect from + Softness* the photo's own
@@ -37,26 +37,33 @@ other photos.
   only: they show in Develop and never in exports, thumbnails or presets, and
   go back to Standard when another photo opens.
 - **Mask** (Advanced): **Gaussian mask** or **Sharp mask (partial / total)**,
-  a mask curve, **Highlights**, **Shadows**, their tonal widths, and the
-  Gaussian mask's **radius**.
+  a mask curve, **Mask highs** and **Mask lows** (the mask's highlights and
+  shadows), their tonal widths **Highs width** and **Lows width**, and the
+  Gaussian mask's **Mask radius**.
 - **Settings**:
   - *Equalizer* (Advanced): **L=f(L)** (one for L\*a\*b\*, one for HSL),
     **Strength=f(H)**, **Gamma** (None, Low, Middle, High, Free with **Free
-    gamma** and **slope**).
-  - *Tone mapping* (Advanced): **Iterations** (1 to 5) and the **Gaussian**,
-    **Transmission** and **Strength gradients**, which act from the second
-    iteration on (shown greyed at one iteration; the strength gradient still
-    scales the first iteration's strength).
+    gamma** and **Slope**).
+  - *Tone mapping* (Advanced): **Iterations** (1 to 5) and three gradients,
+    **Gaussian**, **Transmission** and **Mix gradient** (the strength
+    gradient), which act from the second iteration on (greyed out at one
+    iteration; the strength gradient still scales the first iteration's
+    strength).
   - *Transmission*: the **transmission map** curve (Advanced), **Scale** (1 to
     8 scales), **Threshold**, and a **median filter** (Advanced).
   - *Gain and offset*: the **gain transmission** curve and **Offset**.
 - **Reset**: every value back to its default but the switch and complexity.
 
-Curves are edited on the graph: drag a node, click to add one, right-click to
-remove it, double-click to reset the curve; with the graph focused, the arrow
-keys move the selected node and Delete removes it. Control-point curves show the
-selected node's tangents; parametric curves show their region sliders and
-split points.
+Curves are edited on the graph, with the gestures of every curve in
+Safelight: drag a node to move it, drag elsewhere to add one, Ctrl+click to add
+one on the curve, right-click to remove one, Ctrl+right-click to put it back on
+the line, double-click to reset the curve. With Keyboard canvas editing on, the
+arrow keys move the selected node and Page Up and Page Down select another.
+Control-point curves show the tangents of the node last clicked or moved;
+parametric curves show their region sliders and split points. Switching a curve
+to the type of its default (Control points, for the transmission map and gain
+transmission) starts it from that default. Needs Safelight
+3.2.9.
 
 ## Notes
 
