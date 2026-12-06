@@ -18,11 +18,8 @@ import type { NodeCurvePlot } from "./safelight";
 
 /** How near a node, in px, a click picks it: the editor's own reach. */
 const REACH = 10;
-const HUE_STOPS = 12;
 /** The editor's keys that select another node without changing the curve. */
 const SELECT_KEYS = new Set(["PageUp", "PageDown", "Home", "End"]);
-
-const HUE_AXIS = `linear-gradient(to right, ${Array.from({ length: HUE_STOPS + 1 }, (_, i) => `hsl(${Math.round((i * 360) / HUE_STOPS)}, 55%, 50%)`).join(", ")})`;
 
 export interface GraphProps {
   label: string;
@@ -125,7 +122,7 @@ export function CurveGraph(props: GraphProps) {
         minNodes={flat ? 1 : 2}
         maxNodes={flat ? MAX_NODES.flat : MAX_NODES.diagonal}
         hoverRadius={REACH}
-        axisGradient={hueBar ? HUE_AXIS : undefined}
+        axisGradient={hueBar ? api.ui.gradients.hue({ saturation: 55 }) : undefined}
         paintOverlay={(_ctx, at) => {
           plot.current = at;
         }}

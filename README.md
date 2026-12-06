@@ -63,7 +63,7 @@ Control-point curves show the tangents of the node last clicked or moved;
 parametric curves show their region sliders and split points. Switching a curve
 to the type of its default (Control points, for the transmission map and gain
 transmission) starts it from that default. Needs Safelight
-3.2.9.
+3.2.10.
 
 ## Notes
 

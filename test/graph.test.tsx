@@ -12,6 +12,7 @@ import { MAX_NODES, MIN_GAP, curveFunction, nodesOf, startCurve, type Node } fro
 import { CurveGraph } from "../src/Graph";
 import { React, initRuntime } from "../src/rt";
 import { PLOT, fakeApi } from "./support/fake-api";
+import { largestDifference } from "./support/gradient-colours";
 
 const rig = fakeApi();
 
@@ -93,13 +94,20 @@ describe("the curve graph", () => {
     expect(e.axisGradient).toBeUndefined();
   });
 
+  it("draws its hue bar from core's hue gradient, as the colours the hand-built bar showed", () => {
+    const old = `linear-gradient(to right, ${Array.from({ length: 13 }, (_, i) => `hsl(${Math.round((i * 360) / 12)}, 55%, 50%)`).join(", ")})`;
+    const bar = setup(flat, true, { periodic: true, hueBar: true }).editor().axisGradient;
+    expect(bar).toBeDefined();
+    expect(largestDifference(bar as string, old)).toBeLessThanOrEqual(1);
+  });
+
   it("draws a flat curve's line at its identity, keeps one node, and wraps a hue curve over a bar of hues", () => {
     const e = setup(flat, true, { periodic: true, hueBar: true }).editor();
     expect(e.baseline).toBe(0.5);
     expect(e.periodic).toBe(true);
     expect(e.minNodes).toBe(1);
     expect(e.maxNodes).toBe(MAX_NODES.flat);
-    expect(e.axisGradient).toMatch(/^linear-gradient\(to right, hsl\(0, 55%, 50%\).*hsl\(360, 55%, 50%\)\)$/);
+    expect(e.axisGradient).toMatch(/^linear-gradient\(to right, rgb\(.*\)\)$/);
   });
 
   it("keeps the curve it draws in the unit square", () => {

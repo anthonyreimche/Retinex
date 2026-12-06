@@ -65,6 +65,13 @@ afterEach(() => {
 });
 
 describe("the panel", () => {
+  it("draws no switch or title row of its own, since core's panel header carries the switch", () => {
+    const { view } = setup({ [qualified("on")]: true });
+    expect(view.container.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(view.container.textContent).not.toContain(LABELS.on);
+    expect(view.container.querySelector('section[aria-label="Retinex"]')).toBeNull();
+  });
+
   it("shows Standard's controls by default", () => {
     const { labels, sections, view } = setup();
     expect(labels()).toEqual(["Strength", "Radius", "Contrast", "Scale", "Threshold", "Offset"]);

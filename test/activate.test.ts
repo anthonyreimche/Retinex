@@ -3,7 +3,7 @@ import manifest from "../safelight.json";
 import pkg from "../package.json";
 import { PANEL_ID, activate, deactivate } from "../src/index";
 import { DEFAULT_PARAMS, drawCounts } from "../src/model";
-import { EXT_ID, STAGE_ID, qualified } from "../src/params";
+import { EXT_ID, STAGE_ID, derivedPatch, qualified, readParams } from "../src/params";
 import { fakeApi } from "./support/fake-api";
 
 describe("activate", () => {
@@ -15,12 +15,25 @@ describe("activate", () => {
     deactivate();
   });
 
+  it("declares the panel's switch on the effect's own param, with the values that go with it", () => {
+    const rig = fakeApi();
+    activate(rig.api);
+    const sw = rig.panels[0].switch;
+    expect(sw?.param).toBe(qualified("on"));
+    const on = sw?.patch?.(true, { [qualified("on")]: true });
+    expect(on).toEqual(derivedPatch(readParams({ [qualified("on")]: true })));
+    const off = sw?.patch?.(false, { [qualified("on")]: false });
+    expect(off).toEqual(derivedPatch(DEFAULT_PARAMS));
+    expect(Object.values(off ?? {}).filter((v) => v === undefined).length).toBeGreaterThan(0);
+    deactivate();
+  });
+
   it("names its contributions under the manifest's id and versions both files alike", () => {
     expect(EXT_ID).toBe(manifest.id);
     expect(PANEL_ID.startsWith(`${manifest.id}.`)).toBe(true);
     expect(STAGE_ID.startsWith(`${manifest.id}.`)).toBe(true);
     expect(pkg.version).toBe(manifest.version);
-    expect(manifest.minAppVersion).toBe("3.2.9");
+    expect(manifest.minAppVersion).toBe("3.2.10");
   });
 
   it("names no other program in what users read", () => {

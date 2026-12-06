@@ -1,6 +1,6 @@
 // Retinex, a Safelight extension (GPL-3.0-or-later).
 //
-// The panel, in the order of the tool it ports: the switch and complexity,
+// The panel, in the order of the tool it ports: the complexity,
 // method and colour space, the main sliders, the process view, the mask, then
 // the settings (equalizer, tone mapping, transmission, gain and offset) and a
 // reset. Which controls show follows the original's rules (docs/SPEC.md §3.1):
@@ -269,14 +269,6 @@ export function RetinexPanel() {
 
   return (
     <Stack gap={6} style={{ padding: 12 }}>
-      <Toggle
-        checked={p.on}
-        label={LABELS.on}
-        onChange={(checked) => {
-          write({ ...current(), on: checked }, ["on"]);
-          commit(checked ? "on" : "off");
-        }}
-      />
       <SegmentedControl
         size="sm"
         value={advanced ? "advanced" : "standard"}

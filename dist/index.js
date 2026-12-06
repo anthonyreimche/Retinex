@@ -380,34 +380,34 @@ function C(e) {
 }
 //#endregion
 //#region src/Graph.tsx
-var w = 10, ee = 12, te = /* @__PURE__ */ new Set([
+var w = 10, ee = /* @__PURE__ */ new Set([
 	"PageUp",
 	"PageDown",
 	"Home",
 	"End"
-]), ne = `linear-gradient(to right, ${Array.from({ length: 13 }, (e, t) => `hsl(${Math.round(t * 360 / ee)}, 55%, 50%)`).join(", ")})`, re = (e, t) => t !== null && e.length === t.length && e.every((e, n) => e === t[n]);
-function ie(e, t) {
+]), te = (e, t) => t !== null && e.length === t.length && e.every((e, n) => e === t[n]);
+function ne(e, t) {
 	return t.length < e.length ? -1 : t.findIndex((t) => !e.some((e) => e.x === t.x && e.y === t.y));
 }
-var ae = (e, t) => ({
+var re = (e, t) => ({
 	x: e,
 	y: t,
 	left: .35,
 	right: .35
 });
-function oe(e) {
+function ie(e) {
 	let { curve: t, flat: n, periodic: r, identity: i, hueBar: a } = e, { NodeCurveEditor: o } = S.components, { NumberInput: s, Row: c } = S.ui, [l, u] = x.useState(-1), d = x.useRef(null), f = x.useRef(t), h = x.useRef(t);
 	h.current = t;
-	let v = x.useRef(null), C = p(t, n), ee = b(t, n, r, i);
+	let v = x.useRef(null), C = p(t, n), ie = b(t, n, r, i);
 	x.useEffect(() => {
-		re(t, f.current) || (f.current = t, !re(t, d.current) && u(-1));
+		te(t, f.current) || (f.current = t, !te(t, d.current) && u(-1));
 	});
-	let oe = (t) => {
+	let T = (t) => {
 		d.current = t, h.current = t, e.onChange(t);
-	}, T = (e) => {
-		let t = p(h.current, n), r = m(h.current[0] ?? 0, e, n), i = ie(t, p(r, n));
-		(i >= 0 || e.length < t.length) && u(i), oe(r);
-	}, se = (e) => {
+	}, ae = (e) => {
+		let t = p(h.current, n), r = m(h.current[0] ?? 0, e, n), i = ne(t, p(r, n));
+		(i >= 0 || e.length < t.length) && u(i), T(r);
+	}, oe = (e) => {
 		let t = v.current, r = e.target;
 		if (!n || e.button !== 0 || !t || !(r instanceof HTMLCanvasElement)) return;
 		let i = r.getBoundingClientRect();
@@ -417,30 +417,30 @@ function oe(e) {
 			let r = (t.x(e.x) - a) ** 2 + (t.y(e.y) - o) ** 2;
 			r <= s && (s = r, c = n);
 		}), c >= 0 && u(c);
-	}, ce = (e) => {
-		te.has(e.key) && e.target instanceof HTMLCanvasElement && u(-1);
-	}, E = n && l >= 0 ? C[l] : void 0, le = (n, r) => {
-		oe(y(t, l, n, r)), e.onCommit();
+	}, se = (e) => {
+		ee.has(e.key) && e.target instanceof HTMLCanvasElement && u(-1);
+	}, E = n && l >= 0 ? C[l] : void 0, D = (n, r) => {
+		T(y(t, l, n, r)), e.onCommit();
 	};
 	return /* @__PURE__ */ x.createElement("div", {
-		onPointerDownCapture: se,
-		onKeyDownCapture: ce
+		onPointerDownCapture: oe,
+		onKeyDownCapture: se
 	}, /* @__PURE__ */ x.createElement(o, {
 		label: e.label,
 		nodes: C,
-		createNode: ae,
-		evaluate: (e) => Math.min(Math.max(ee(e), 0), 1),
+		createNode: re,
+		evaluate: (e) => Math.min(Math.max(ie(e), 0), 1),
 		baseline: n ? i : void 0,
 		periodic: r,
 		minGap: _,
 		minNodes: n ? 1 : 2,
 		maxNodes: n ? g.flat : g.diagonal,
 		hoverRadius: w,
-		axisGradient: a ? ne : void 0,
+		axisGradient: a ? S.ui.gradients.hue({ saturation: 55 }) : void 0,
 		paintOverlay: (e, t) => {
 			v.current = t;
 		},
-		onChange: T,
+		onChange: ae,
 		onCommit: () => e.onCommit(),
 		onReset: e.onReset
 	}), E ? /* @__PURE__ */ x.createElement(c, { gap: 6 }, /* @__PURE__ */ x.createElement(s, {
@@ -449,20 +449,20 @@ function oe(e) {
 		min: 0,
 		max: 1,
 		step: .01,
-		onChange: (e) => le(e, E.right)
+		onChange: (e) => D(e, E.right)
 	}), /* @__PURE__ */ x.createElement(s, {
 		"aria-label": "Right tangent",
 		value: E.right,
 		min: 0,
 		max: 1,
 		step: .01,
-		onChange: (e) => le(E.left, e)
+		onChange: (e) => D(E.left, e)
 	})) : null);
 }
 //#endregion
 //#region src/rt-plan.ts
 var T = Math.fround;
-function se(e, t) {
+function ae(e, t) {
 	let n = [
 		e,
 		t,
@@ -477,7 +477,7 @@ function se(e, t) {
 	}
 	return n;
 }
-function ce(e, t, n, r) {
+function oe(e, t, n, r) {
 	let i = Math.max(n, 3), a = Array(e).fill(0);
 	if (e === 1) a[0] = T(i / 2);
 	else if (e === 2) a[1] = T(i / 2), a[0] = i;
@@ -497,12 +497,12 @@ function ce(e, t, n, r) {
 	}
 	return a;
 }
-function E(e) {
+function se(e) {
 	return e.retinexMethod === "uni" ? 0 : e.retinexMethod === "low" ? 1 : 3;
 }
-var le = (e) => Math.trunc(T(T(2.8) * e));
-function ue(e) {
-	let t = e.retinexcolorspace === "HSLLIN", n = E(e), r = le(e.neigh), i = T(e.vart / 100), a = T(e.str / 100), o = T(e.limd ** +T(1.7));
+var E = (e) => Math.trunc(T(T(2.8) * e));
+function D(e) {
+	let t = e.retinexcolorspace === "HSLLIN", n = se(e), r = E(e.neigh), i = T(e.vart / 100), a = T(e.str / 100), o = T(e.limd ** +T(1.7));
 	t && (o = T(o * 10));
 	let s = T(1 / o), c = T(49 / 99), l = T(T(1 - c) + T(c * e.highl)), u = e.scal, d = e.skal, f = [];
 	for (let c = 1; c < e.iter + 1; c++) {
@@ -532,7 +532,7 @@ function ue(e) {
 		v !== 0 && y !== 0 && (h = T(i * y), g = T(o * y), _ = T(1 / g)), d = Math.round(m);
 		let b = 1, x = e.grads;
 		x === 1 ? b = c <= 3 ? T(T(T(-.3) * c) + T(1.6)) : .5 : x === 2 ? b = T(c <= 3 ? T(T(-.6) * c) + T(2.2) : .3) : x === -1 ? b = T(c <= 3 ? T(T(.2) * c) + T(.6) : 1.2) : x === -2 && (b = c <= 3 ? T(T(T(.4) * c) + T(.2)) : 1.5);
-		let S = T(b * a), C = ce(d, n, Math.trunc(T(r / p)), l), w = T(T(Math.log(16384)) / d);
+		let S = T(b * a), C = oe(d, n, Math.trunc(T(r / p)), l), w = T(T(Math.log(16384)) / d);
 		t || (w = T(w / Math.log(T(2.71828)))), f.push({
 			it: c,
 			scal: d,
@@ -546,50 +546,50 @@ function ue(e) {
 	}
 	return f;
 }
-var de = 1122, fe = (e, t) => 15 + (e.maskAt(e.n - 1 - t) ? 10 : 0) + 1;
-function pe(e) {
+var ce = 1122, le = (e, t) => 15 + (e.maskAt(e.n - 1 - t) ? 10 : 0) + 1;
+function ue(e) {
 	let t = 9;
-	for (let n = 0; n < e.n; n++) t += fe(e, n);
+	for (let n = 0; n < e.n; n++) t += le(e, n);
 	return e.hasTransmission && (t += 1 + +!!e.median + 8), t;
 }
 //#endregion
 //#region src/model.ts
-var me = [
+var de = [
 	"low",
 	"uniform",
 	"high",
 	"highlight",
 	"highlightsPlus"
-], he = [
+], fe = [
 	"lab",
 	"hslLog",
 	"hslLinear"
-], ge = [
+], pe = [
 	"none",
 	"low",
 	"middle",
 	"high",
 	"free"
-], _e = [
+], me = [
 	"none",
 	"gaussian",
 	"partial",
 	"total"
-], ve = [
+], he = [
 	"standard",
 	"unsharp",
 	"mask",
 	"transmissionAuto",
 	"transmissionFixed"
-], ye = [
+], ge = [
 	"lightnessCurve",
 	"lightnessCurveHsl",
 	"maskCurve"
-], be = [
+], _e = [
 	"hueCurve",
 	"transmissionCurve",
 	"gainCurve"
-], D = {
+], O = {
 	strength: {
 		min: 0,
 		max: 100,
@@ -695,10 +695,10 @@ var me = [
 		max: 5e3,
 		step: 1
 	}
-}, xe = (e, t) => {
+}, ve = (e, t) => {
 	let n = Math.min(Math.max(e, t.min), t.max), r = (String(t.step).split(".")[1] ?? "").length;
 	return Number((Math.round((n - t.min) / t.step) * t.step + t.min).toFixed(r));
-}, Se = [
+}, ye = [
 	t.controlPoints,
 	0,
 	.5,
@@ -712,7 +712,7 @@ var me = [
 	.5,
 	.35,
 	.35
-], Ce = [
+], be = [
 	t.controlPoints,
 	0,
 	.1,
@@ -730,7 +730,7 @@ var me = [
 	.1,
 	0,
 	0
-], O = {
+], k = {
 	on: !1,
 	advanced: !1,
 	method: "high",
@@ -763,37 +763,37 @@ var me = [
 	lightnessCurveHsl: [e.linear],
 	maskCurve: [e.linear],
 	hueCurve: [t.linear],
-	transmissionCurve: Se,
-	gainCurve: Ce
-}, we = {
+	transmissionCurve: ye,
+	gainCurve: be
+}, xe = {
 	low: "low",
 	uniform: "uni",
 	high: "high",
 	highlight: "highli",
 	highlightsPlus: "highliplus"
-}, Te = {
+}, Se = {
 	lab: "Lab",
 	hslLog: "HSLLOG",
 	hslLinear: "HSLLIN"
-}, Ee = {
+}, Ce = {
 	none: "none",
 	low: "low",
 	middle: "mid",
 	high: "hig",
 	free: "fre"
-}, De = {
+}, we = {
 	none: "none",
 	gaussian: "gaus",
 	partial: "map",
 	total: "mapT"
-}, Oe = {
+}, Te = {
 	standard: "none",
 	unsharp: "unsharp",
 	mask: "mask",
 	transmissionAuto: "tran",
 	transmissionFixed: "tran2"
 };
-function ke(e, t = "standard") {
+function Ee(e, t = "standard") {
 	return {
 		cdcurve: e.lightnessCurve,
 		cdHcurve: e.lightnessCurveHsl,
@@ -815,11 +815,11 @@ function ke(e, t = "standard") {
 		shadows: e.maskShadows,
 		stonalwidth: e.maskShadowsWidth,
 		radius: e.maskRadius,
-		retinexMethod: we[e.method],
-		retinexcolorspace: Te[e.space],
-		gammaretinex: Ee[e.gamma],
-		mapMethod: De[e.maskMethod],
-		viewMethod: Oe[t],
+		retinexMethod: xe[e.method],
+		retinexcolorspace: Se[e.space],
+		gammaretinex: Ce[e.gamma],
+		mapMethod: we[e.maskMethod],
+		viewMethod: Te[t],
 		vart: e.contrast,
 		limd: e.threshold,
 		highl: e.highlightThreshold,
@@ -830,15 +830,15 @@ function ke(e, t = "standard") {
 		protectAmount: e.protectAmount
 	};
 }
-var Ae = (e) => ({
+var De = (e) => ({
 	none: 0,
 	gaussian: 4,
 	partial: 2,
 	total: 3
 })[e.maskMethod];
-function je(e) {
-	let t = ke(e), n = Ae(e), r = d(e.transmissionCurve) !== null;
-	return ue(t).map((t) => ({
+function Oe(e) {
+	let t = Ee(e), n = De(e), r = d(e.transmissionCurve) !== null;
+	return D(t).map((t) => ({
 		n: t.scal,
 		sigma: t.scales,
 		maskAt: (e) => t.it === 1 && (n === 3 || n === 4 || n === 2 && e > 2),
@@ -846,20 +846,20 @@ function je(e) {
 		median: t.it === 1 && e.median
 	}));
 }
-function Me(e) {
+function ke(e) {
 	if (!e.on) return {
 		p1Draws: 0,
 		p2Draws: 0,
 		p3Draws: 0
 	};
-	let t = je(e);
+	let t = Oe(e);
 	return {
-		p1Draws: pe(t[0]),
-		p2Draws: t.slice(1).reduce((e, t) => e + pe(t), 0),
+		p1Draws: ue(t[0]),
+		p2Draws: t.slice(1).reduce((e, t) => e + ue(t), 0),
 		p3Draws: 1
 	};
 }
-function Ne(e, t) {
+function Ae(e, t) {
 	let n = +(e.gamma !== "none" && e.strength !== 0), r = {
 		low: [
 			1.15,
@@ -908,7 +908,7 @@ function Ne(e, t) {
 	}
 	let i = 1 / e.gammaValue, a = e.gammaValue, o = e.gammaValue < 1;
 	o && ([i, a] = [a, i]);
-	let s = se(i, e.gammaSlope), c = 1 + s[4], l, u;
+	let s = ae(i, e.gammaSlope), c = 1 + s[4], l, u;
 	return t ? o ? (l = s[3], u = s[3]) : (l = s[2], u = s[4]) : (l = o ? s[2] : s[3], u = s[4]), [
 		t ? +!o : +!!o,
 		a,
@@ -920,7 +920,7 @@ function Ne(e, t) {
 		n
 	];
 }
-function Pe(e) {
+function je(e) {
 	let t = u(e);
 	if (!t) return {
 		samples: Array(256).fill(0),
@@ -948,7 +948,7 @@ function Pe(e) {
 		on: !0
 	};
 }
-function Fe(e) {
+function Me(e) {
 	let t = d(e), n = Array(504).fill(0);
 	if (t) for (let e = 0; e < 501; e++) n[e] = t[e];
 	return {
@@ -956,7 +956,7 @@ function Fe(e) {
 		on: t !== null
 	};
 }
-function Ie(e) {
+function Ne(e) {
 	let t = f(e), n = [];
 	for (let e = 0; e < 256; e++) n.push(t ? t.getVal(e / 256) : .5);
 	return {
@@ -964,17 +964,17 @@ function Ie(e) {
 		on: t !== null
 	};
 }
-var k = 1001;
-function Le(e) {
-	let t = ue(ke(e)), n = e.space === "hslLinear" ? 0 : 1, r = Fe(e.transmissionCurve), i = Fe(e.gainCurve), a = Ie(e.hueCurve), o = Pe(e.space === "lab" ? e.lightnessCurve : e.lightnessCurveHsl), s = Pe(e.maskCurve), c = (e) => {
+var A = 1001;
+function Pe(e) {
+	let t = D(Ee(e)), n = e.space === "hslLinear" ? 0 : 1, r = Me(e.transmissionCurve), i = Me(e.gainCurve), a = Ne(e.hueCurve), o = je(e.space === "lab" ? e.lightnessCurve : e.lightnessCurveHsl), s = je(e.maskCurve), c = (e) => {
 		let n = Array(8).fill(0);
 		return t[e]?.scales.forEach((e, t) => n[t] = e), n;
 	}, l = t[0], u = [];
 	for (let e = 0; e < 5; e++) {
 		let n = t[e];
-		u.push(...c(e)), u.push(n?.scal ?? 0, n?.pond ?? 0, n?.limdx ?? 1, n?.ilimdx ?? 1), u.push(n?.varx ?? 0, n?.strengthx ?? 0, 0, e === 0 ? k : 0);
+		u.push(...c(e)), u.push(n?.scal ?? 0, n?.pond ?? 0, n?.limdx ?? 1, n?.ilimdx ?? 1), u.push(n?.varx ?? 0, n?.strengthx ?? 0, 0, e === 0 ? A : 0);
 	}
-	let d = me.indexOf(e.method);
+	let d = de.indexOf(e.method);
 	return {
 		rtIt1: [
 			...c(0),
@@ -988,14 +988,14 @@ function Le(e) {
 			e.iterations
 		],
 		rtMask: [
-			Ae(e),
+			De(e),
 			+!!s.on,
 			e.maskHighlights,
 			e.maskHighlightsWidth,
 			e.maskShadows,
 			e.maskShadowsWidth,
 			e.maskMethod === "gaussian" ? e.maskRadius : 40,
-			k
+			A
 		],
 		rtIters: u,
 		rtFlags: [
@@ -1010,7 +1010,7 @@ function Le(e) {
 			+!!e.median,
 			0,
 			0,
-			k
+			A
 		],
 		rtProtect: [
 			e.protectFrom,
@@ -1019,17 +1019,17 @@ function Le(e) {
 			+(e.method === "highlightsPlus")
 		],
 		rtConv: [
-			he.indexOf(e.space),
+			fe.indexOf(e.space),
 			+!!o.on,
 			+(e.gamma !== "none" && e.strength !== 0),
 			0,
-			k,
+			A,
 			0,
 			0,
 			0
 		],
-		rtGammaIn: Ne(e, !1),
-		rtGammaOut: Ne(e, !0),
+		rtGammaIn: Ae(e, !1),
+		rtGammaOut: Ae(e, !0),
 		rtCd: o.samples,
 		rtCdEnds: o.ends,
 		rtMap: s.samples,
@@ -1041,7 +1041,7 @@ function Le(e) {
 		rtHue: a.samples
 	};
 }
-var Re = {
+var Fe = {
 	rtIt1: 4,
 	rtMask: 2,
 	rtIters: 20,
@@ -1059,32 +1059,32 @@ var Re = {
 	rtGainA: 63,
 	rtGainB: 63,
 	rtHue: 64
-}, ze = "retinex", A = `${ze}.msr`, Be = Object.keys(D), j = [
+}, Ie = "retinex", j = `${Ie}.msr`, Le = Object.keys(O), M = [
 	"method",
 	"space",
 	"gamma",
 	"maskMethod"
-], M = [
+], N = [
 	"on",
 	"advanced",
 	"median"
-], N = [...ye, ...be], Ve = [
+], P = [...ge, ..._e], Re = [
+	...N,
 	...M,
-	...j,
-	...Be,
-	...N
-], P = [
+	...Le,
+	...P
+], ze = [
 	"p1Draws",
 	"p2Draws",
 	"p3Draws"
-], F = "view", He = "viewP1", Ue = {
-	method: me,
-	space: he,
-	gamma: ge,
-	maskMethod: _e
-}, We = (e) => be.includes(e), Ge = (e) => We(e) ? 25 : 17;
-function Ke(e, t) {
-	let n = 4 * Ge(e), r = t.slice(1, n - 1), i = [
+], Be = "view", Ve = "viewP1", He = {
+	method: de,
+	space: fe,
+	gamma: pe,
+	maskMethod: me
+}, Ue = (e) => _e.includes(e), We = (e) => Ue(e) ? 25 : 17;
+function Ge(e, t) {
+	let n = 4 * We(e), r = t.slice(1, n - 1), i = [
 		t[0] ?? 0,
 		r.length,
 		...r
@@ -1092,9 +1092,9 @@ function Ke(e, t) {
 	for (; i.length < n;) i.push(0);
 	return i;
 }
-function qe(n, r) {
-	if (!Array.isArray(r) || r.length !== 4 * Ge(n) || !r.every((e) => typeof e == "number" && Number.isFinite(e))) return null;
-	let i = Math.max(0, Math.min(Math.trunc(r[1]), r.length - 2)), a = r[0], o = r.slice(2, 2 + i), s = We(n);
+function Ke(n, r) {
+	if (!Array.isArray(r) || r.length !== 4 * We(n) || !r.every((e) => typeof e == "number" && Number.isFinite(e))) return null;
+	let i = Math.max(0, Math.min(Math.trunc(r[1]), r.length - 2)), a = r[0], o = r.slice(2, 2 + i), s = Ue(n);
 	if (s ? a === t.linear : a === e.linear) return [a];
 	if (!(s ? [t.controlPoints] : [
 		e.spline,
@@ -1111,71 +1111,71 @@ function qe(n, r) {
 	})).sort((e, t) => e.x - t.x).filter((e, t, n) => t === 0 || e.x > n[t - 1].x);
 	return l.length >= (s ? 1 : 2) ? m(a, l, s) : null;
 }
-var I = (e) => `${A}.${e}`, Je = (e) => typeof e == "number" && Number.isFinite(e), Ye = (e, t, n) => {
-	let r = Ue[t];
+var F = (e) => `${j}.${e}`, qe = (e) => typeof e == "number" && Number.isFinite(e), Je = (e, t, n) => {
+	let r = He[t];
 	n >= 0 && n < r.length && (e[t] = r[n]);
-}, Xe = (e, t) => Ue[t].indexOf(e[t]);
-function L(e) {
-	let t = { ...O };
-	for (let n of M) {
-		let r = e[I(n)];
-		typeof r == "boolean" ? t[n] = r : Je(r) && (t[n] = r >= .5);
-	}
-	for (let n of j) {
-		let r = e[I(n)];
-		Ye(t, n, Je(r) ? Math.round(r) : -1);
-	}
-	for (let n of Be) {
-		let r = e[I(n)];
-		Je(r) && (t[n] = xe(r, D[n]));
-	}
+}, Ye = (e, t) => He[t].indexOf(e[t]);
+function I(e) {
+	let t = { ...k };
 	for (let n of N) {
-		let r = qe(n, e[I(n)]);
+		let r = e[F(n)];
+		typeof r == "boolean" ? t[n] = r : qe(r) && (t[n] = r >= .5);
+	}
+	for (let n of M) {
+		let r = e[F(n)];
+		Je(t, n, qe(r) ? Math.round(r) : -1);
+	}
+	for (let n of Le) {
+		let r = e[F(n)];
+		qe(r) && (t[n] = ve(r, O[n]));
+	}
+	for (let n of P) {
+		let r = Ke(n, e[F(n)]);
 		r && (t[n] = r);
 	}
 	return t;
 }
-function R(e, t) {
-	return M.includes(t) ? e[t] : j.includes(t) ? Xe(e, t) : N.includes(t) ? Ke(t, e[t]) : e[t];
+function L(e, t) {
+	return N.includes(t) ? e[t] : M.includes(t) ? Ye(e, t) : P.includes(t) ? Ge(t, e[t]) : e[t];
 }
-function Ze(e) {
-	let t = Me(e), n = {};
-	for (let e of P) n[I(e)] = t[e];
-	let r = e.on ? Le(e) : null;
-	for (let e of Object.keys(Qe)) n[I(e)] = r ? r[e] : void 0;
+function R(e) {
+	let t = ke(e), n = {};
+	for (let e of ze) n[F(e)] = t[e];
+	let r = e.on ? Pe(e) : null;
+	for (let e of Object.keys(Xe)) n[F(e)] = r ? r[e] : void 0;
 	return n;
 }
-var Qe = Le({
-	...O,
+var Xe = Pe({
+	...k,
 	on: !0
 });
-Object.keys(Qe);
-function $e(e) {
+Object.keys(Xe);
+function Ze(e) {
 	let t = {};
-	for (let n of Ve) t[I(n)] = R(e, n);
+	for (let n of Re) t[F(n)] = L(e, n);
 	return {
 		...t,
-		...Ze(e)
+		...R(e)
 	};
 }
-function et(e, t) {
+function Qe(e, t) {
 	let n = {};
-	for (let r of t) n[I(r)] = R(e, r);
+	for (let r of t) n[F(r)] = L(e, r);
 	return {
 		...n,
-		...Ze(e)
+		...R(e)
 	};
 }
-var tt = (e, t) => Array.isArray(e) && Array.isArray(t) ? e.length === t.length && e.every((e, n) => Object.is(e, t[n]) || Math.abs(e - t[n]) < 1e-9) : e === t;
-function nt(e) {
-	if (![...Ve, ...P].some((t) => I(t) in e)) return null;
-	let t = Ze(L(e));
-	return Object.entries(t).every(([t, n]) => tt(e[t], n)) ? null : t;
+var $e = (e, t) => Array.isArray(e) && Array.isArray(t) ? e.length === t.length && e.every((e, n) => Object.is(e, t[n]) || Math.abs(e - t[n]) < 1e-9) : e === t;
+function et(e) {
+	if (![...Re, ...ze].some((t) => F(t) in e)) return null;
+	let t = R(I(e));
+	return Object.entries(t).every(([t, n]) => $e(e[t], n)) ? null : t;
 }
-var rt = () => $e(O);
+var tt = () => Ze(k);
 //#endregion
 //#region src/glsl.ts
-function it(e) {
+function nt(e) {
 	let t = e.toPrecision(10);
 	if (/e/i.test(t)) {
 		let [e, n] = t.split(/e/i);
@@ -1183,7 +1183,7 @@ function it(e) {
 	}
 	return t.includes(".") ? t.replace(/0+$/, "").replace(/\.$/, ".0") : `${t}.0`;
 }
-var z = it, B = {
+var z = nt, B = {
 	idle: 0,
 	start: 1,
 	reduce: 2,
@@ -1198,7 +1198,7 @@ var z = it, B = {
 	stats2: 11,
 	final: 12,
 	flag: 13
-}, at = -1e4, ot = -4096, st = [
+}, rt = -1e4, it = -4096, at = [
 	[
 		.4360747,
 		.3850649,
@@ -1215,7 +1215,7 @@ var z = it, B = {
 		.7141733
 	]
 ];
-function ct(e) {
+function ot(e) {
 	let [t, n, r] = e, i = t[0] * (n[1] * r[2] - n[2] * r[1]) - t[1] * (n[0] * r[2] - n[2] * r[0]) + t[2] * (n[0] * r[1] - n[1] * r[0]);
 	return [
 		[
@@ -1235,7 +1235,7 @@ function ct(e) {
 		]
 	];
 }
-var lt = [
+var st = [
 	[
 		1.6473376,
 		-.3935675,
@@ -1251,7 +1251,7 @@ var lt = [
 		-.0628993,
 		1.2531279
 	]
-], ut = (e) => `mat3(${[
+], ct = (e) => `mat3(${[
 	0,
 	1,
 	2
@@ -1259,7 +1259,7 @@ var lt = [
 	0,
 	1,
 	2
-].map((n) => z(e[n][t]))).join(", ")})`, dt = .5323, ft = 1.2015, V = .0293, pt = -.4781, mt = 1.9616, ht = .2281, H = +.051500000000000073.toFixed(4), U = 24389 / 27, gt = 14155560 / 24389, _t = `
+].map((n) => z(e[n][t]))).join(", ")})`, lt = .5323, ut = 1.2015, V = .0293, dt = -.4781, ft = 1.9616, pt = .2281, H = +.051500000000000073.toFixed(4), U = 24389 / 27, mt = 14155560 / 24389, ht = `
 highp ivec2 rtSize() { return ivec2(floor(1.0 / uTexel + 0.5)); }
 float rtK() {
   vec2 pass = floor(1.0 / uTexel + 0.5);
@@ -1354,7 +1354,7 @@ vec2 rtFractional(float v) {
   float t = (v * (2.0 * m + 1.0) - m * (m + 1.0) * (2.0 * m + 1.0) / 3.0) / (2.0 * (m + 1.0) * (m + 1.0) - 2.0 * v);
   return vec2(m, clamp(t, 0.0, 0.999999));
 }
-`, vt = {
+`, gt = {
 	1: `
 float rtSigma(int it, int s) { return dot(rtIt1[s >> 2], rtOneHot(s & 3)); }
 int rtScales(int it) { return int(rtIt1[2].x + 0.5); }
@@ -1366,7 +1366,7 @@ bool rtHasTrans() { return rtIt1[3].y > 0.5; }
 bool rtMedianAt(int it) { return it == 1 && rtIt1[3].z > 0.5; }
 int rtIterCount() { return int(rtIt1[3].w + 0.5); }
 int rtMapMet() { return int(rtMask[0].x + 0.5); }
-bool rtMarked() { return rtConv[1].x == ${z(k)} && rtMask[1].w == ${z(k)}; }
+bool rtMarked() { return rtConv[1].x == ${z(A)} && rtMask[1].w == ${z(A)}; }
 bool rtMaskAt(int it, int s) {
   int met = rtMapMet();
   return it == 1 && (met == 3 || met == 4 || (met == 2 && s > 2));
@@ -1391,7 +1391,7 @@ bool rtHasTrans() { return rtFlags[0].y > 0.5; }
 bool rtMedianAt(int it) { return false; }
 int rtIterCount() { return int(rtFlags[0].x + 0.5); }
 bool rtMaskAt(int it, int s) { return false; }
-bool rtMarked() { return rtConv[1].x == ${z(k)} && rtIters[3].w == ${z(k)} && rtFlags[2].w == ${z(k)}; }
+bool rtMarked() { return rtConv[1].x == ${z(A)} && rtIters[3].w == ${z(A)} && rtFlags[2].w == ${z(A)}; }
 // G holds the iteration's source: the blurs are single halves.
 bool rtLo() { return false; }
 const int RT_FIRST = 2;
@@ -1403,9 +1403,9 @@ float rtVarx(int it) { return rtIter(it, 12); }
 float rtStrengthx(int it) { return rtIter(it, 13); }
 bool rtHasTrans() { return rtFlags[0].y > 0.5; }
 int rtIterCount() { return int(rtFlags[0].x + 0.5); }
-bool rtMarked() { return rtConv[1].x == ${z(k)} && rtIters[3].w == ${z(k)} && rtFlags[2].w == ${z(k)}; }
+bool rtMarked() { return rtConv[1].x == ${z(A)} && rtIters[3].w == ${z(A)} && rtFlags[2].w == ${z(A)}; }
 `
-}, yt = `
+}, _t = `
 struct RtStep {
   int kind;
   int it;
@@ -1503,7 +1503,7 @@ int rtLevel(int it, int j) {
     if (level == 0 && r <= 17) continue;
     level = max(level, 1);
     for (int k = 0; k < 6; k++) {
-      highp int limit = ${de} << (2 * level);
+      highp int limit = ${ce} << (2 * level);
       if (level >= 6 || r * (r + 1) < limit) break;
       level++;
     }
@@ -1562,14 +1562,14 @@ ivec2 rtWrites(RtStep st) {
   }
   return rtStatsRows(s.x, s.y, st.sub, 35);
 }
-`, bt = "\nivec4 rtRegion() {\n  highp ivec2 s = rtSize();\n  if (uPassIndex == 0) return ivec4(0, 0, s);\n  ivec2 now = rtWrites(rtStepAt(uPassIndex));\n  ivec2 before = rtWrites(rtStepAt(uPassIndex - 1));\n  if (now == RT_WHOLE || before == RT_WHOLE) return ivec4(0, 0, s);\n  bool hasNow = now.y > now.x;\n  bool hasBefore = before.y > before.x;\n  if (!hasNow && !hasBefore) return ivec4(0);\n  ivec2 rows = !hasNow ? before : !hasBefore ? now : ivec2(min(now.x, before.x), max(now.y, before.y));\n  return ivec4(0, rows.x, s.x, rows.y);\n}\n", xt = `
+`, vt = "\nivec4 rtRegion() {\n  highp ivec2 s = rtSize();\n  if (uPassIndex == 0) return ivec4(0, 0, s);\n  ivec2 now = rtWrites(rtStepAt(uPassIndex));\n  ivec2 before = rtWrites(rtStepAt(uPassIndex - 1));\n  if (now == RT_WHOLE || before == RT_WHOLE) return ivec4(0, 0, s);\n  bool hasNow = now.y > now.x;\n  bool hasBefore = before.y > before.x;\n  if (!hasNow && !hasBefore) return ivec4(0);\n  ivec2 rows = !hasNow ? before : !hasBefore ? now : ivec2(min(now.x, before.x), max(now.y, before.y));\n  return ivec4(0, rows.x, s.x, rows.y);\n}\n", yt = `
 float rtUnbase(float y) {
   if (y >= 1.0) return y;
   if (y <= 0.0) return y * ${z(H / V)};
   float c = y * y;
-  float a = ${z(dt)} - y * ${z(pt)};
-  float b = ${z(ft)} - y * ${z(mt)};
-  float k = ${z(V)} - y * ${z(ht)};
+  float a = ${z(lt)} - y * ${z(dt)};
+  float b = ${z(ut)} - y * ${z(ft)};
+  float k = ${z(V)} - y * ${z(pt)};
   for (int i = 0; i < 6; i++) {
     float p = ((a * c + b) * c + k) * c - y * ${z(H)};
     float dp = (3.0 * a * c + 2.0 * b) * c + k;
@@ -1611,11 +1611,11 @@ float rtCbrt(float v) {
 }
 // Color::computeXYZ2Lab / computeXYZ2LabY (color.cc 1715-1724, color.h 177-186).
 float rtLabF(float v) {
-  if (v <= ${z(gt)}) return 327.68 * ((${z(U)} * v / 65535.0 + 16.0) / 116.0);
+  if (v <= ${z(mt)}) return 327.68 * ((${z(U)} * v / 65535.0 + 16.0) / 116.0);
   return 327.68 * rtCbrt(v / 65535.0);
 }
 float rtLabY(float v) {
-  if (v <= ${z(gt)}) return 327.68 * (${z(U)} * v / 65535.0);
+  if (v <= ${z(mt)}) return 327.68 * (${z(U)} * v / 65535.0);
   return 327.68 * (116.0 * rtCbrt(v / 65535.0) - 16.0);
 }
 float rtAtan2(float y, float x) { return x == 0.0 && y == 0.0 ? 0.0 : atan(y, x); }
@@ -1630,7 +1630,7 @@ struct RtPixel {
 RtPixel rtAnalyse(vec3 rgb) {
   int space = int(rtConv[0].x + 0.5);
   if (space == 0) {
-    vec3 xyz = ${ut(st)} * rgb;
+    vec3 xyz = ${ct(at)} * rgb;
     float fx = rtLabF(xyz.x / 0.9642);
     float fy = rtLabF(xyz.y);
     float fz = rtLabF(xyz.z / 0.8249);
@@ -1676,7 +1676,7 @@ float ${e}(float u) {
   float p2 = ${t}(min(i + 1, ${n - 1}));
   float p3 = ${t}(min(i + 2, ${n - 1}));`}
   return p1 + 0.5 * t * (p2 - p0 + t * (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3 + t * (3.0 * (p1 - p2) + p3 - p0)));
-}`, St = (e, t, n) => `
+}`, bt = (e, t, n) => `
 float ${e}(float x) {
   if (x < 0.0) return 65535.0 * (${n}.x + ${n}.y * x);
   if (x > 65534.0) return 65535.0 * (${n}.z + ${n}.w * (x - 65534.0));
@@ -1693,18 +1693,18 @@ float ${e}(float absc) {
   int i = int(i0);
   float p1 = ${e}At(i);
   return p1 + (${e}At(i + 1) - p1) * (absc - i0);
-}`, Ct = `${W("rtCdAt", "rtCd", 256)}${G("rtCdSample", "rtCdAt", 256, !1)}${St("rtCdLut", "rtCdSample", "rtCdEnds")}
-${W("rtMapAt", "rtMap", 256)}${G("rtMapSample", "rtMapAt", 256, !1)}${St("rtMapLut", "rtMapSample", "rtMapEnds")}
+}`, xt = `${W("rtCdAt", "rtCd", 256)}${G("rtCdSample", "rtCdAt", 256, !1)}${bt("rtCdLut", "rtCdSample", "rtCdEnds")}
+${W("rtMapAt", "rtMap", 256)}${G("rtMapSample", "rtMapAt", 256, !1)}${bt("rtMapLut", "rtMapSample", "rtMapEnds")}
 ${K("rtTrans", "rtTransA", "rtTransB")}
 // The working lightness: L=f(L) as cdcurve[2L] / 2 (rawimagesource.cc:2320).
 float rtWork(float L) { return rtConv[0].y > 0.5 ? 0.5 * rtCdLut(2.0 * L) : L; }
 float rtSourceAt(ivec2 texel) { return (rtWork(rtPixelAt(texel).L) + 2.0) / 327.68; }
-`, wt = `${K("rtTrans", "rtTransA", "rtTransB")}
+`, St = `${K("rtTrans", "rtTransA", "rtTransB")}
 ${K("rtGain", "rtGainA", "rtGainB")}
 ${W("rtHueAt", "rtHue", 256)}${G("rtHueCurve", "rtHueAt", 256, !0)}
-`, Tt = `${K("rtGain", "rtGainA", "rtGainB")}
+`, Ct = `${K("rtGain", "rtGainA", "rtGainB")}
 ${W("rtHueAt", "rtHue", 256)}${G("rtHueCurve", "rtHueAt", 256, !0)}
-`, Et = "\n// Bank texel 2q holds statistic q's high half, 2q + 1 its low half; texel 16\n// the iteration that wrote the bank.\nfloat rtBank(int it, int q) {\n  highp int base = (it & 1) * 17 + 2 * q;\n  return rtFetch(base).a + rtFetch(base + 1).a;\n}\nfloat rtBankTag(int it) { return rtFetch((it & 1) * 17 + 16).a; }\n// The log map: R holds its high half, A its low half (none on the bank texels).\nfloat rtMapOf(vec4 v, highp int n) { return v.r + (n < 35 ? 0.0 : v.a); }\n// The transmission and gain curves' abscissa (ipretinex.cc 561-593, 677-715).\nfloat rtAbsciss(float l, float mean, float std, float mn, float mx) {\n  if (abs(l - mean) < std) {\n    float a = 0.166666 / std;\n    return 500.0 * a * l + 500.0 * (0.5 - a * mean);\n  }\n  if (l >= mean) {\n    float a = 0.333333 / (mx - mean - std);\n    return 500.0 * a * l + 500.0 * (1.0 - a * mx);\n  }\n  float a = 0.333333 / (mean - std - mn);\n  return 500.0 * a * l - 500.0 * a * mn;\n}\n// Color::huelab_to_huehsv2 (color.h:1914-1947).\nfloat rtHueOf(float HH) {\n  float hr = 0.0;\n  if (HH >= 0.0 && HH < 0.6) hr = 0.11666 * HH + 0.93;\n  else if (HH >= 0.6 && HH < 1.4) hr = 0.1125 * HH - 0.0675;\n  else if (HH >= 1.4 && HH < 2.0) hr = 0.2666 * HH - 0.2833;\n  else if (HH >= 2.0 && HH < 3.14159) hr = 0.1489 * HH - 0.04785;\n  else if (HH >= -3.14159 && HH < -2.8) hr = 0.23419 * HH + 1.1557;\n  else if (HH >= -2.8 && HH < -2.3) hr = 0.16 * HH + 0.948;\n  else if (HH >= -2.3 && HH < -0.9) hr = 0.12143 * HH + 0.85928;\n  else if (HH >= -0.9 && HH < -0.1) hr = 0.2125 * HH + 0.94125;\n  else if (HH >= -0.1 && HH < 0.0) hr = 0.1 * HH + 0.93;\n  if (hr < 0.0) hr += 1.0;\n  else if (hr > 1.0) hr -= 1.0;\n  return hr;\n}\n", Dt = `
+`, wt = "\n// Bank texel 2q holds statistic q's high half, 2q + 1 its low half; texel 16\n// the iteration that wrote the bank.\nfloat rtBank(int it, int q) {\n  highp int base = (it & 1) * 17 + 2 * q;\n  return rtFetch(base).a + rtFetch(base + 1).a;\n}\nfloat rtBankTag(int it) { return rtFetch((it & 1) * 17 + 16).a; }\n// The log map: R holds its high half, A its low half (none on the bank texels).\nfloat rtMapOf(vec4 v, highp int n) { return v.r + (n < 35 ? 0.0 : v.a); }\n// The transmission and gain curves' abscissa (ipretinex.cc 561-593, 677-715).\nfloat rtAbsciss(float l, float mean, float std, float mn, float mx) {\n  if (abs(l - mean) < std) {\n    float a = 0.166666 / std;\n    return 500.0 * a * l + 500.0 * (0.5 - a * mean);\n  }\n  if (l >= mean) {\n    float a = 0.333333 / (mx - mean - std);\n    return 500.0 * a * l + 500.0 * (1.0 - a * mx);\n  }\n  float a = 0.333333 / (mean - std - mn);\n  return 500.0 * a * l - 500.0 * a * mn;\n}\n// Color::huelab_to_huehsv2 (color.h:1914-1947).\nfloat rtHueOf(float HH) {\n  float hr = 0.0;\n  if (HH >= 0.0 && HH < 0.6) hr = 0.11666 * HH + 0.93;\n  else if (HH >= 0.6 && HH < 1.4) hr = 0.1125 * HH - 0.0675;\n  else if (HH >= 1.4 && HH < 2.0) hr = 0.2666 * HH - 0.2833;\n  else if (HH >= 2.0 && HH < 3.14159) hr = 0.1489 * HH - 0.04785;\n  else if (HH >= -3.14159 && HH < -2.8) hr = 0.23419 * HH + 1.1557;\n  else if (HH >= -2.8 && HH < -2.3) hr = 0.16 * HH + 0.948;\n  else if (HH >= -2.3 && HH < -0.9) hr = 0.12143 * HH + 0.85928;\n  else if (HH >= -0.9 && HH < -0.1) hr = 0.2125 * HH + 0.94125;\n  else if (HH >= -0.1 && HH < 0.0) hr = 0.1 * HH + 0.93;\n  if (hr < 0.0) hr += 1.0;\n  else if (hr > 1.0) hr -= 1.0;\n  return hr;\n}\n", Tt = `
 float rtChannel(vec4 v, int ch) { return dot(v, rtOneHot(ch)); }
 // Pixel count of node or cell i along an axis of n pixels, blocks of b pixels.
 float rtCount(highp int n, highp int b, highp int i) { return float(clamp(n - b * i, 0, b)); }
@@ -1825,7 +1825,7 @@ float rtStatsLevel(float old, highp int self, int l, highp int gw, highp int gh,
   }
   return rtStatsNode(vec2(old, 0.0), self, l, gw, gh, cellLevel, srcCh, plane, tile, ch, -1, fill).x;
 }
-`, Ot = "\nint rtViewMet(bool finalIt) {\n  if (!finalIt) return 0;\n  int v = int(view);\n  return v == 1 ? 4 : v == 2 ? 1 : v == 3 ? 2 : v == 4 ? 3 : 0;\n}\nfloat rtProtection(float L0) {\n  if (rtProtect.w < 0.5) return 1.0;\n  float t = clamp((L0 - rtProtect.x) / rtProtect.y, 0.0, 1.0);\n  return 1.0 - rtProtect.z * t * t * (3.0 - 2.0 * t);\n}\n// Iteration it's output lightness (RawTherapee units) from its map lum, the\n// original lightness orig (units) and hue, and the copy the views keep in G.\nfloat rtOutput(int it, float lum, float orig, float hue, int space, float copy) {\n  bool finalIt = it == rtIterCount();\n  int viewmet = rtViewMet(finalIt);\n  float mean = rtBank(it, 4);\n  float std = rtBank(it, 5);\n  float mn = rtBank(it, 6);\n  float mx = rtBank(it, 7);\n  float varx = rtVarx(it);\n  float mini = mean - varx * std;\n  if (mini < mn) mini = mn + 0.1;\n  float maxi = mean + varx * std;\n  if (maxi > mx) maxi = mx - 0.1;\n  float delta = maxi - mini;\n  if (delta == 0.0) delta = 1.0;\n  float aza = std != 0.0 ? 16300.0 / (2.0 * std) : 0.0;\n  float azb = -aza * (mean - 2.0 * std);\n  float bzb = 16300.0 - aza * mean;\n  float m3 = mean - mini;\n  float n3 = mn - mini;\n  float x3 = mx - mini;\n  float l = lum - mini;\n  float gan = 0.5;\n  if (rtFlags[0].z > 0.5 && m3 != 0.0 && std != 0.0) gan = 2.0 * rtGain(rtAbsciss(l, m3, std, n3, x3));\n  float cd = gan * (32768.0 / delta) * l + rtFlags[1].z;\n  float str = rtStrengthx(it);\n  if (it == 1 && rtFlags[0].w > 0.5) {\n    float h = space == 0 ? rtHueOf(hue) : hue;\n    str *= 1.0 + 2.0 * (rtHueCurve(h) - 0.5);\n  }\n  str *= rtProtection(orig / 327.68);\n  if (viewmet == 0) return str * (clamp(cd, 0.0, max(32768.0, orig)) - orig) + orig;\n  if (viewmet == 1) return copy * 327.68;\n  if (viewmet == 4) return orig + str * (orig - copy * 327.68);\n  bool tranIsCopy = !rtHasTrans() || (it == 1 && rtFlags[2].x > 0.5);\n  float tran = tranIsCopy ? (rtHasTrans() ? copy : copy * 327.68) : lum;\n  if (viewmet == 2) return tran <= m3 ? azb + aza * tran : bzb + aza * tran;\n  return 1000.0 + tran * 700.0;\n}\n", kt = "\n// A blur value: B, plus its low half in G where the pass keeps one.\nfloat rtBlurOf(vec4 v) { return v.b + (rtLo() ? v.g : 0.0); }\n// A blur value to store in B and G (G kept as it was without a low half).\nvec2 rtBlurPair(float v, float oldLo) {\n  float hi = rtHalf(v);\n  return vec2(hi, rtLo() ? rtHalf(v - hi) : oldLo);\n}\n// The source of the current iteration at a texel, L* units with eps: P1\n// converts the input, later iterations read G.\nfloat rtSrc(int it, ivec2 texel) {\n  __SRC__\n}\nfloat rtCellCount(int axis, int level, highp int c) {\n  highp ivec2 s = rtSize();\n  return rtCount(axis == 0 ? s.x : s.y, 1 << level, c);\n}\n// A reduction draw at texel self: the from-level cells under the cell, count-weighted.\nvec2 rtReduceTexel(vec2 old, highp int self, int from, int to) {\n  highp ivec2 s = rtSize();\n  highp int base = rtTileBase(to);\n  highp int cw = rtCells(s.x, to);\n  if (self < base || self >= base + rtTileSize(to)) return old;\n  highp int cell = self - base;\n  highp int cy = cell / cw;\n  highp int cx = cell - cy * cw;\n  int q = 1 << (to - from);\n  highp int fw = rtCells(s.x, from);\n  highp int fh = rtCells(s.y, from);\n  highp int fbase = rtTileBase(from);\n  float total = 0.0;\n  float acc = 0.0;\n  for (int i = 0; i < 16; i++) {\n    int dx = i & 3;\n    int dy = i >> 2;\n    if (dx >= q || dy >= q) continue;\n    highp int x = cx * q + dx;\n    highp int y = cy * q + dy;\n    if (x >= fw || y >= fh) continue;\n    float w = rtCellCount(0, from, x) * rtCellCount(1, from, y);\n    float v = rtBlurOf(rtFetch(from == 0 ? y * s.x + x : fbase + y * fw + x));\n    total += w;\n    acc += w * v;\n  }\n  return rtBlurPair(acc / total, old.y);\n}\n// A full-resolution box along an axis (boxblur.cc 505-745): the mean over the\n// window inside the frame.\nfloat rtBoxFull(ivec2 p, int axis, int r) {\n  highp ivec2 s = rtSize();\n  highp int n = axis == 0 ? s.x : s.y;\n  highp int at = axis == 0 ? p.x : p.y;\n  float acc = 0.0;\n  float count = 0.0;\n  for (int i = 0; i < 35; i++) {\n    if (i > 2 * r) break;\n    highp int q = at - r + i;\n    if (q < 0 || q >= n) continue;\n    acc += rtBlurOf(fetchPrev4(axis == 0 ? ivec2(q, p.y) : ivec2(p.x, q)));\n    count += 1.0;\n  }\n  return acc / count;\n}\n// The coarse box of the decimated chain: variance-matched fractional weights,\n// count-weighted, truncated at the frame.\nvec2 rtBoxCoarse(vec2 old, highp int self, int level, int axis, int r, float prefilter) {\n  highp ivec2 s = rtSize();\n  highp int size = rtTileSize(level);\n  highp int pBase = rtTileBase(level);\n  highp int qBase = pBase + size;\n  highp int dst = axis == 0 ? qBase : pBase;\n  highp int src = axis == 0 ? pBase : qBase;\n  if (self < dst || self >= dst + size) return old;\n  highp int cw = rtCells(s.x, level);\n  highp int chh = rtCells(s.y, level);\n  highp int cell = self - dst;\n  highp int cy = cell / cw;\n  highp int cx = cell - cy * cw;\n  float f = float(1 << level);\n  vec2 mt = rtFractional(float(r) * float(r + 1) / 3.0 / (f * f) - prefilter);\n  int m = int(mt.x);\n  highp int n = axis == 0 ? cw : chh;\n  highp int at = axis == 0 ? cx : cy;\n  float acc = 0.0;\n  float total = 0.0;\n  for (int i = 0; i < 67; i++) {\n    if (i > 2 * m + 2) break;\n    int d = i - m - 1;\n    highp int c = at + d;\n    if (c < 0 || c >= n) continue;\n    float w = (d == -m - 1 || d == m + 1 ? mt.y : 1.0) * rtCellCount(axis, level, c);\n    highp int t = axis == 0 ? src + cy * cw + c : src + c * cw + cx;\n    acc += w * rtBlurOf(rtFetch(t));\n    total += w;\n  }\n  return rtBlurPair(acc / total, old.y);\n}\nfloat rtPrefilter(int it, int j, int box) {\n  if (box != 0) return 0.0;\n  int to = rtLevel(it, j);\n  int from = j == 0 ? 0 : rtLevel(it, j - 1);\n  return to > from ? (1.0 - pow(4.0, float(from - to))) / 12.0 : 0.0;\n}\n// schedule.ts readbackCell: the lower cell pixel x of an axis of n pixels\n// reads between, and the upper one's weight, from the cells' true centres,\n// past the outer ones along the edge cells' slope.\nvec2 rtReadbackCell(highp int x, highp int n, int level) {\n  highp int count = rtCells(n, level);\n  if (count == 1) return vec2(0.0);\n  highp int c0 = clamp(int(floor((float(x) + 0.5) / float(1 << level) - 0.5)), 0, count - 2);\n  highp int c1 = c0 + 1;\n  float a = float(c0 << level) + (float(min(1 << level, n - (c0 << level))) - 1.0) * 0.5;\n  float b = float(c1 << level) + (float(min(1 << level, n - (c1 << level))) - 1.0) * 0.5;\n  return vec2(float(c0), (float(x) - a) / (b - a));\n}\n// The blur of chain position j at pixel p, L* units: the B plane at full\n// resolution, else the tile bilinearly.\nfloat rtBlurAt(int it, int j, ivec2 p) {\n  int level = rtLevel(it, j);\n  if (level == 0) return rtBlurOf(fetchPrev4(p));\n  highp ivec2 s = rtSize();\n  highp int cw = rtCells(s.x, level);\n  highp int chh = rtCells(s.y, level);\n  highp int base = rtTileBase(level);\n  vec2 cx = rtReadbackCell(p.x, s.x, level);\n  vec2 cy = rtReadbackCell(p.y, s.y, level);\n  ivec2 c0 = ivec2(int(cx.x), int(cy.x));\n  ivec2 c1 = min(c0 + 1, ivec2(cw - 1, chh - 1));\n  vec2 t = vec2(cx.y, cy.y);\n  float v00 = rtBlurOf(rtFetch(base + c0.y * cw + c0.x));\n  float v10 = rtBlurOf(rtFetch(base + c0.y * cw + c1.x));\n  float v01 = rtBlurOf(rtFetch(base + c1.y * cw + c0.x));\n  float v11 = rtBlurOf(rtFetch(base + c1.y * cw + c1.x));\n  return mix(mix(v00, v10, t.x), mix(v01, v11, t.x), t.y);\n}\n", At = `
+`, Et = "\nint rtViewMet(bool finalIt) {\n  if (!finalIt) return 0;\n  int v = int(view);\n  return v == 1 ? 4 : v == 2 ? 1 : v == 3 ? 2 : v == 4 ? 3 : 0;\n}\nfloat rtProtection(float L0) {\n  if (rtProtect.w < 0.5) return 1.0;\n  float t = clamp((L0 - rtProtect.x) / rtProtect.y, 0.0, 1.0);\n  return 1.0 - rtProtect.z * t * t * (3.0 - 2.0 * t);\n}\n// Iteration it's output lightness (RawTherapee units) from its map lum, the\n// original lightness orig (units) and hue, and the copy the views keep in G.\nfloat rtOutput(int it, float lum, float orig, float hue, int space, float copy) {\n  bool finalIt = it == rtIterCount();\n  int viewmet = rtViewMet(finalIt);\n  float mean = rtBank(it, 4);\n  float std = rtBank(it, 5);\n  float mn = rtBank(it, 6);\n  float mx = rtBank(it, 7);\n  float varx = rtVarx(it);\n  float mini = mean - varx * std;\n  if (mini < mn) mini = mn + 0.1;\n  float maxi = mean + varx * std;\n  if (maxi > mx) maxi = mx - 0.1;\n  float delta = maxi - mini;\n  if (delta == 0.0) delta = 1.0;\n  float aza = std != 0.0 ? 16300.0 / (2.0 * std) : 0.0;\n  float azb = -aza * (mean - 2.0 * std);\n  float bzb = 16300.0 - aza * mean;\n  float m3 = mean - mini;\n  float n3 = mn - mini;\n  float x3 = mx - mini;\n  float l = lum - mini;\n  float gan = 0.5;\n  if (rtFlags[0].z > 0.5 && m3 != 0.0 && std != 0.0) gan = 2.0 * rtGain(rtAbsciss(l, m3, std, n3, x3));\n  float cd = gan * (32768.0 / delta) * l + rtFlags[1].z;\n  float str = rtStrengthx(it);\n  if (it == 1 && rtFlags[0].w > 0.5) {\n    float h = space == 0 ? rtHueOf(hue) : hue;\n    str *= 1.0 + 2.0 * (rtHueCurve(h) - 0.5);\n  }\n  str *= rtProtection(orig / 327.68);\n  if (viewmet == 0) return str * (clamp(cd, 0.0, max(32768.0, orig)) - orig) + orig;\n  if (viewmet == 1) return copy * 327.68;\n  if (viewmet == 4) return orig + str * (orig - copy * 327.68);\n  bool tranIsCopy = !rtHasTrans() || (it == 1 && rtFlags[2].x > 0.5);\n  float tran = tranIsCopy ? (rtHasTrans() ? copy : copy * 327.68) : lum;\n  if (viewmet == 2) return tran <= m3 ? azb + aza * tran : bzb + aza * tran;\n  return 1000.0 + tran * 700.0;\n}\n", Dt = "\n// A blur value: B, plus its low half in G where the pass keeps one.\nfloat rtBlurOf(vec4 v) { return v.b + (rtLo() ? v.g : 0.0); }\n// A blur value to store in B and G (G kept as it was without a low half).\nvec2 rtBlurPair(float v, float oldLo) {\n  float hi = rtHalf(v);\n  return vec2(hi, rtLo() ? rtHalf(v - hi) : oldLo);\n}\n// The source of the current iteration at a texel, L* units with eps: P1\n// converts the input, later iterations read G.\nfloat rtSrc(int it, ivec2 texel) {\n  __SRC__\n}\nfloat rtCellCount(int axis, int level, highp int c) {\n  highp ivec2 s = rtSize();\n  return rtCount(axis == 0 ? s.x : s.y, 1 << level, c);\n}\n// A reduction draw at texel self: the from-level cells under the cell, count-weighted.\nvec2 rtReduceTexel(vec2 old, highp int self, int from, int to) {\n  highp ivec2 s = rtSize();\n  highp int base = rtTileBase(to);\n  highp int cw = rtCells(s.x, to);\n  if (self < base || self >= base + rtTileSize(to)) return old;\n  highp int cell = self - base;\n  highp int cy = cell / cw;\n  highp int cx = cell - cy * cw;\n  int q = 1 << (to - from);\n  highp int fw = rtCells(s.x, from);\n  highp int fh = rtCells(s.y, from);\n  highp int fbase = rtTileBase(from);\n  float total = 0.0;\n  float acc = 0.0;\n  for (int i = 0; i < 16; i++) {\n    int dx = i & 3;\n    int dy = i >> 2;\n    if (dx >= q || dy >= q) continue;\n    highp int x = cx * q + dx;\n    highp int y = cy * q + dy;\n    if (x >= fw || y >= fh) continue;\n    float w = rtCellCount(0, from, x) * rtCellCount(1, from, y);\n    float v = rtBlurOf(rtFetch(from == 0 ? y * s.x + x : fbase + y * fw + x));\n    total += w;\n    acc += w * v;\n  }\n  return rtBlurPair(acc / total, old.y);\n}\n// A full-resolution box along an axis (boxblur.cc 505-745): the mean over the\n// window inside the frame.\nfloat rtBoxFull(ivec2 p, int axis, int r) {\n  highp ivec2 s = rtSize();\n  highp int n = axis == 0 ? s.x : s.y;\n  highp int at = axis == 0 ? p.x : p.y;\n  float acc = 0.0;\n  float count = 0.0;\n  for (int i = 0; i < 35; i++) {\n    if (i > 2 * r) break;\n    highp int q = at - r + i;\n    if (q < 0 || q >= n) continue;\n    acc += rtBlurOf(fetchPrev4(axis == 0 ? ivec2(q, p.y) : ivec2(p.x, q)));\n    count += 1.0;\n  }\n  return acc / count;\n}\n// The coarse box of the decimated chain: variance-matched fractional weights,\n// count-weighted, truncated at the frame.\nvec2 rtBoxCoarse(vec2 old, highp int self, int level, int axis, int r, float prefilter) {\n  highp ivec2 s = rtSize();\n  highp int size = rtTileSize(level);\n  highp int pBase = rtTileBase(level);\n  highp int qBase = pBase + size;\n  highp int dst = axis == 0 ? qBase : pBase;\n  highp int src = axis == 0 ? pBase : qBase;\n  if (self < dst || self >= dst + size) return old;\n  highp int cw = rtCells(s.x, level);\n  highp int chh = rtCells(s.y, level);\n  highp int cell = self - dst;\n  highp int cy = cell / cw;\n  highp int cx = cell - cy * cw;\n  float f = float(1 << level);\n  vec2 mt = rtFractional(float(r) * float(r + 1) / 3.0 / (f * f) - prefilter);\n  int m = int(mt.x);\n  highp int n = axis == 0 ? cw : chh;\n  highp int at = axis == 0 ? cx : cy;\n  float acc = 0.0;\n  float total = 0.0;\n  for (int i = 0; i < 67; i++) {\n    if (i > 2 * m + 2) break;\n    int d = i - m - 1;\n    highp int c = at + d;\n    if (c < 0 || c >= n) continue;\n    float w = (d == -m - 1 || d == m + 1 ? mt.y : 1.0) * rtCellCount(axis, level, c);\n    highp int t = axis == 0 ? src + cy * cw + c : src + c * cw + cx;\n    acc += w * rtBlurOf(rtFetch(t));\n    total += w;\n  }\n  return rtBlurPair(acc / total, old.y);\n}\nfloat rtPrefilter(int it, int j, int box) {\n  if (box != 0) return 0.0;\n  int to = rtLevel(it, j);\n  int from = j == 0 ? 0 : rtLevel(it, j - 1);\n  return to > from ? (1.0 - pow(4.0, float(from - to))) / 12.0 : 0.0;\n}\n// schedule.ts readbackCell: the lower cell pixel x of an axis of n pixels\n// reads between, and the upper one's weight, from the cells' true centres,\n// past the outer ones along the edge cells' slope.\nvec2 rtReadbackCell(highp int x, highp int n, int level) {\n  highp int count = rtCells(n, level);\n  if (count == 1) return vec2(0.0);\n  highp int c0 = clamp(int(floor((float(x) + 0.5) / float(1 << level) - 0.5)), 0, count - 2);\n  highp int c1 = c0 + 1;\n  float a = float(c0 << level) + (float(min(1 << level, n - (c0 << level))) - 1.0) * 0.5;\n  float b = float(c1 << level) + (float(min(1 << level, n - (c1 << level))) - 1.0) * 0.5;\n  return vec2(float(c0), (float(x) - a) / (b - a));\n}\n// The blur of chain position j at pixel p, L* units: the B plane at full\n// resolution, else the tile bilinearly.\nfloat rtBlurAt(int it, int j, ivec2 p) {\n  int level = rtLevel(it, j);\n  if (level == 0) return rtBlurOf(fetchPrev4(p));\n  highp ivec2 s = rtSize();\n  highp int cw = rtCells(s.x, level);\n  highp int chh = rtCells(s.y, level);\n  highp int base = rtTileBase(level);\n  vec2 cx = rtReadbackCell(p.x, s.x, level);\n  vec2 cy = rtReadbackCell(p.y, s.y, level);\n  ivec2 c0 = ivec2(int(cx.x), int(cy.x));\n  ivec2 c1 = min(c0 + 1, ivec2(cw - 1, chh - 1));\n  vec2 t = vec2(cx.y, cy.y);\n  float v00 = rtBlurOf(rtFetch(base + c0.y * cw + c0.x));\n  float v10 = rtBlurOf(rtFetch(base + c0.y * cw + c1.x));\n  float v01 = rtBlurOf(rtFetch(base + c1.y * cw + c0.x));\n  float v11 = rtBlurOf(rtFetch(base + c1.y * cw + c1.x));\n  return mix(mix(v00, v10, t.x), mix(v01, v11, t.x), t.y);\n}\n", Ot = `
 float rtRangeValue(int i, int size, float thresh2) {
   if (i >= size - 1) return 1e-15;
   float fi = float(i);
@@ -1881,7 +1881,7 @@ float rtMasked(int it, int j, float out0, float map) {
   else if (mapval < sTh) factor = (sTh - sW * (sTh - mapval)) / mapval;
   return o * factor;
 }
-`, jt = "\nfloat rtMasked(int it, int j, float out0, float map) { return out0; }\n", Mt = "\nfloat rtMapTexel(ivec2 t) { return rtMapOf(fetchPrev4(t), t.y * rtSize().x + t.x); }\n// median.h's 9-value network.\nfloat rtMedian9(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8) {\n  float t = min(a1, a2); a2 = max(a1, a2); a1 = t;\n  t = min(a4, a5); a5 = max(a4, a5); a4 = t;\n  t = min(a7, a8); a8 = max(a7, a8); a7 = t;\n  t = min(a0, a1); a1 = max(a0, a1); a0 = t;\n  t = min(a3, a4); a4 = max(a3, a4); a3 = t;\n  t = min(a6, a7); a7 = max(a6, a7); a6 = t;\n  t = min(a1, a2); a2 = max(a1, a2); a1 = t;\n  t = min(a4, a5); a5 = max(a4, a5); a4 = t;\n  t = min(a7, a8); a8 = max(a7, a8);\n  a3 = max(a0, a3);\n  a5 = min(a5, a8);\n  a7 = max(a4, t);\n  t = min(a4, t);\n  a6 = max(a3, a6);\n  a4 = max(a1, t);\n  a2 = min(a2, a5);\n  a4 = min(a4, a7);\n  t = min(a4, a2);\n  a2 = max(a4, a2);\n  a4 = max(a6, t);\n  return min(a4, a2);\n}\n", Nt = `
+`, kt = "\nfloat rtMasked(int it, int j, float out0, float map) { return out0; }\n", At = "\nfloat rtMapTexel(ivec2 t) { return rtMapOf(fetchPrev4(t), t.y * rtSize().x + t.x); }\n// median.h's 9-value network.\nfloat rtMedian9(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8) {\n  float t = min(a1, a2); a2 = max(a1, a2); a1 = t;\n  t = min(a4, a5); a5 = max(a4, a5); a4 = t;\n  t = min(a7, a8); a8 = max(a7, a8); a7 = t;\n  t = min(a0, a1); a1 = max(a0, a1); a0 = t;\n  t = min(a3, a4); a4 = max(a3, a4); a3 = t;\n  t = min(a6, a7); a7 = max(a6, a7); a6 = t;\n  t = min(a1, a2); a2 = max(a1, a2); a1 = t;\n  t = min(a4, a5); a5 = max(a4, a5); a4 = t;\n  t = min(a7, a8); a8 = max(a7, a8);\n  a3 = max(a0, a3);\n  a5 = min(a5, a8);\n  a7 = max(a4, t);\n  t = min(a4, t);\n  a6 = max(a3, a6);\n  a4 = max(a1, t);\n  a2 = min(a2, a5);\n  a4 = min(a4, a7);\n  t = min(a4, a2);\n  a2 = max(a4, a2);\n  a4 = max(a6, t);\n  return min(a4, a2);\n}\n", jt = `
   if (st.kind == ${B.reduce}) {
     ivec2 r = rtReduction(st.it, st.j, st.sub);
     if (r.y >= 0) c.bg = rtReduceTexel(c.bg, self, r.x, r.y);
@@ -1939,7 +1939,7 @@ float rtMasked(int it, int j, float out0, float map) {
       int v = int(__VIEW__);
       if (rtMedianAt(st.it) && st.it == rtIterCount() && (v == 3 || v == 4)) c.g = rtHalf(t);
     }
-  }`, Pt = `
+  }`, Mt = `
   if (st.kind == ${B.start}) {
     vec2 src = rtBlurPair(rtSourceAt(p), 0.0);
     c = vec4(0.0, src.y, src.x, 0.0);
@@ -1963,18 +1963,18 @@ float rtMasked(int it, int j, float out0, float map) {
       c.r = rtHalf(m);
       if (self >= 35) c.a = rtHalf(m - c.r);
     }
-  }`, Ft = `
+  }`, Nt = `
   if (st.kind == ${B.start}) {
     RtPixel px = rtPixelAt(p);
     int space = int(rtConv[0].x + 0.5);
     float src = rtHalf((rtOutput(st.it - 1, rtMapOf(c, self), px.L, px.hue, space, c.g) + 2.0) / 327.68);
     float a = self < 35 ? c.a : 0.0;
-    if (self == 34 && rtBankTag(st.it - 1) != float(st.it - 1)) a = ${z(ot)};
+    if (self == 34 && rtBankTag(st.it - 1) != float(st.it - 1)) a = ${z(it)};
     c = vec4(0.0, src, src, a);
-  }`, It = `
+  }`, Pt = `
   if (st.kind == ${B.flag}) {
-    if (self == 34) c.a = ${z(ot)};
-  }`, Lt = `
+    if (self == 34) c.a = ${z(it)};
+  }`, Ft = `
 float rtF2xyz(float v) { return v > ${z(6 / 29)} ? v * v * v : (116.0 * v - 16.0) / ${z(U)}; }
 // Color::gamutLchonly (color.cc 2916-3008), highlight flag on: tested in Rec.2020.
 vec2 rtGamut(float HH, vec2 sincos, float L, float C) {
@@ -1987,7 +1987,7 @@ vec2 rtGamut(float HH, vec2 sincos, float L, float C) {
     float x = 65535.0 * rtF2xyz(fx) * 0.9642;
     float z = 65535.0 * rtF2xyz(fz) * 0.8249;
     float y = L > 8.0 ? 65535.0 * fy * fy * fy : 65535.0 * L / ${z(U)};
-    vec3 rgb = ${ut(lt)} * vec3(x, y, z);
+    vec3 rgb = ${ct(st)} * vec3(x, y, z);
     if (!(rgb.r < 0.0 || rgb.g < 0.0 || rgb.b < 0.0)) break;
     if (L < 0.1) L = 0.1;
     if (HH < -0.9 && HH > -1.55) {
@@ -2018,7 +2018,7 @@ vec3 rtGammaOutRgb(vec3 rgb) {
 }
 vec4 rtFinal(ivec2 p, vec4 c) {
   int iters = rtIterCount();
-  if (!rtMarked() || iters < 1 || iters > 5 || rtFetch(34).a == ${z(ot)} || !rtFits()) return vec4(0.0);
+  if (!rtMarked() || iters < 1 || iters > 5 || rtFetch(34).a == ${z(it)} || !rtFits()) return vec4(0.0);
   if (rtBankTag(iters) != float(iters)) return vec4(0.0);
   vec3 x = rtLinear(fetchInput(p));
   RtPixel px = rtAnalyse(rtApplyGammaIn(65535.0 * x));
@@ -2038,7 +2038,7 @@ vec4 rtFinal(ivec2 p, vec4 c) {
     float fx = 0.002 * a + fy;
     float fz = fy - 0.005 * b;
     vec3 xyz = vec3(65535.0 * rtF2xyz(fx) * 0.9642, L > 8.0 ? 65535.0 * fy * fy * fy : 65535.0 * L / ${z(U)}, 65535.0 * rtF2xyz(fz) * 0.8249);
-    rgb = ${ut(ct(st))} * xyz;
+    rgb = ${ct(ot(at))} * xyz;
   } else {
     float h = px.c0;
     float s = px.c1;
@@ -2053,60 +2053,60 @@ vec4 rtFinal(ivec2 p, vec4 c) {
   }
   vec3 d = rtGammaOutRgb(rgb) / 65535.0 - x;
   if (any(isnan(d)) || any(isinf(d))) return vec4(0.0);
-  return vec4(rtHalf(d.r), rtHalf(d.g), rtHalf(d.b), ${z(at)});
+  return vec4(rtHalf(d.r), rtHalf(d.g), rtHalf(d.b), ${z(rt)});
 }
 `;
-function Rt(e) {
+function It(e) {
 	if (e === 3) return {
-		helpers: `${_t}${vt[3]}${xt}${Tt}${Et}${Dt}${Ot}${Lt}`,
+		helpers: `${ht}${gt[3]}${yt}${Ct}${wt}${Tt}${Et}${Ft}`,
 		glsl: "\n  c = rtFinal(ivec2(gl_FragCoord.xy), c);\n",
 		region: "return ivec4(0, 0, rtSize());"
 	};
 	let t = e === 1 ? "return rtSourceAt(texel);" : "return fetchPrev4(texel).g;";
 	return {
 		helpers: [
+			ht,
+			gt[e],
 			_t,
-			vt[e],
+			vt,
 			yt,
-			bt,
-			xt,
-			e === 1 ? Ct : wt,
-			Et,
-			Dt,
-			e === 2 ? Ot : "",
-			kt.replace("__SRC__", t),
-			e === 1 ? At : jt,
-			e === 1 ? Mt : ""
+			e === 1 ? xt : St,
+			wt,
+			Tt,
+			e === 2 ? Et : "",
+			Dt.replace("__SRC__", t),
+			e === 1 ? Ot : kt,
+			e === 1 ? At : ""
 		].join("\n"),
 		glsl: `
   highp ivec2 sz = rtSize();
   ivec2 p = ivec2(gl_FragCoord.xy);
   highp int self = p.y * sz.x + p.x;
   RtStep st = rtStepAt(uPassIndex);
-  ${It}${e === 1 ? Pt : Ft}${Nt.split("__VIEW__").join(e === 1 ? He : F)}
+  ${Pt}${e === 1 ? Mt : Nt}${jt.split("__VIEW__").join(e === 1 ? Ve : Be)}
 `,
 		region: "return rtRegion();"
 	};
 }
-function zt(e) {
+function Lt(e) {
 	return `
 {
   vec4 rtResult = textureLod(${e}, srcUv, 0.0);
-  if (on && abs(rtResult.a - (${z(at)})) < 0.5) {
+  if (on && abs(rtResult.a - (${z(rt)})) < 0.5) {
     vec3 rtX = uApplyBaseCurve ? vec3(rtUnbaseInline(lin.r), rtUnbaseInline(lin.g), rtUnbaseInline(lin.b)) : lin;
     lin += uApplyBaseCurve ? baselineTone(rtX + rtResult.rgb) - baselineTone(rtX) : rtResult.rgb;
   }
 }
 `;
 }
-var Bt = `
+var Rt = `
 float rtUnbaseInline(float y) {
   if (y >= 1.0) return y;
   if (y <= 0.0) return y * ${z(H / V)};
   float c = y * y;
-  float a = ${z(dt)} - y * ${z(pt)};
-  float b = ${z(ft)} - y * ${z(mt)};
-  float k = ${z(V)} - y * ${z(ht)};
+  float a = ${z(lt)} - y * ${z(dt)};
+  float b = ${z(ut)} - y * ${z(ft)};
+  float k = ${z(V)} - y * ${z(pt)};
   for (int i = 0; i < 6; i++) {
     float p = ((a * c + b) * c + k) * c - y * ${z(H)};
     float dp = (3.0 * a * c + 2.0 * b) * c + k;
@@ -2114,8 +2114,8 @@ float rtUnbaseInline(float y) {
   }
   return c;
 }
-`, Vt = 1024;
-function Ht(e) {
+`, zt = 1024;
+function Bt(e) {
 	let t = 0;
 	for (let n = 0; n < e.length; n++) t = (t << 5) - t + e.charCodeAt(n) | 0;
 	return `u_${(t >>> 0).toString(36).slice(0, 4)}_stageResult`;
@@ -2156,48 +2156,48 @@ var q = {
 	transmissionCurve: "Transmission map",
 	gainCurve: "Gain transmission"
 };
-function Ut() {
+function Vt() {
 	let e = [];
-	for (let t of M) e.push({
+	for (let t of N) e.push({
 		key: t,
 		glslType: "bool",
-		default: O[t],
+		default: k[t],
 		label: q[t]
 	});
-	for (let t of j) e.push({
+	for (let t of M) e.push({
 		key: t,
 		glslType: "int",
-		default: R(O, t),
+		default: L(k, t),
 		range: {
 			min: 0,
-			max: Ue[t].length - 1,
+			max: He[t].length - 1,
 			step: 1
 		},
 		label: q[t]
 	});
-	for (let t of Be) e.push({
+	for (let t of Le) e.push({
 		key: t,
 		glslType: "float",
-		default: O[t],
-		range: { ...D[t] },
-		label: q[t]
-	});
-	for (let t of N) e.push({
-		key: t,
-		glslType: "vec4",
-		length: Ge(t),
-		default: R(O, t),
+		default: k[t],
+		range: { ...O[t] },
 		label: q[t]
 	});
 	for (let t of P) e.push({
+		key: t,
+		glslType: "vec4",
+		length: We(t),
+		default: L(k, t),
+		label: q[t]
+	});
+	for (let t of ze) e.push({
 		key: t,
 		glslType: "int",
 		default: 0
 	});
 	return e;
 }
-var Wt = (e) => {
-	let t = Re[e];
+var Ht = (e) => {
+	let t = Fe[e];
 	return t === 1 ? {
 		key: e,
 		glslType: "vec4",
@@ -2213,11 +2213,11 @@ var Wt = (e) => {
 		length: t,
 		default: Array(4 * t).fill(0)
 	};
-}, Gt = (e) => ({
-	key: e === 1 ? He : F,
+}, Ut = (e) => ({
+	key: e === 1 ? Ve : Be,
 	glslType: "int",
 	default: 0
-}), Kt = {
+}), Wt = {
 	1: [
 		"rtIt1",
 		"rtMask",
@@ -2253,40 +2253,40 @@ var Wt = (e) => {
 		"rtGainB",
 		"rtHue"
 	]
-}, qt = {
+}, Gt = {
 	1: "p1Draws",
 	2: "p2Draws",
 	3: "p3Draws"
 };
-function Jt(e) {
-	let t = Rt(e);
+function Kt(e) {
+	let t = It(e);
 	return {
 		channels: 4,
 		glsl: t.glsl,
 		helpers: t.helpers,
 		region: t.region,
 		iterations: {
-			key: qt[e],
-			max: Vt
+			key: Gt[e],
+			max: zt
 		},
-		uniforms: [...Kt[e].map(Wt), Gt(e)],
+		uniforms: [...Wt[e].map(Ht), Ut(e)],
 		...e === 1 ? { keep: !0 } : {}
 	};
 }
-function Yt() {
+function qt() {
 	return {
-		id: A,
+		id: j,
 		name: "Retinex",
 		phase: "decode",
 		priority: 55,
 		reads: "current",
-		glsl: zt(Ht(A)),
-		helpers: Bt,
-		uniforms: Ut(),
+		glsl: Lt(Bt(j)),
+		helpers: Rt,
+		uniforms: Vt(),
 		passes: [
-			Jt(1),
-			Jt(2),
-			Jt(3)
+			Kt(1),
+			Kt(2),
+			Kt(3)
 		],
 		dormantWhen: {
 			p1Draws: 0,
@@ -2299,35 +2299,35 @@ function Yt() {
 //#endregion
 //#region src/view.ts
 var J = "standard", Y = 1, X = /* @__PURE__ */ new Set();
-function Xt() {
+function Jt() {
 	if (J === "standard") return null;
-	let e = ve.indexOf(J);
+	let e = he.indexOf(J);
 	return {
-		[I(F)]: e,
-		[I(He)]: Y === 1 ? e : 0
+		[F(Be)]: e,
+		[F(Ve)]: Y === 1 ? e : 0
 	};
 }
 function Z(e) {
 	if (e !== J) {
-		J = e, S.develop.setViewValues(Xt());
+		J = e, S.develop.setViewValues(Jt());
 		for (let e of X) e();
 	}
 }
-function Zt(e) {
-	e !== Y && (Y = e, J !== "standard" && S.develop.setViewValues(Xt()));
+function Yt(e) {
+	e !== Y && (Y = e, J !== "standard" && S.develop.setViewValues(Jt()));
 }
-function Qt() {
+function Xt() {
 	if (Y = 1, J !== "standard") {
 		J = "standard";
 		for (let e of X) e();
 	}
 }
-function $t() {
+function Zt() {
 	return x.useSyncExternalStore((e) => (X.add(e), () => X.delete(e)), () => J);
 }
 //#endregion
 //#region src/Panel.tsx
-var en = "Retinex", tn = [
+var Qt = "Retinex", $t = [
 	{
 		value: "low",
 		label: "Low"
@@ -2348,7 +2348,7 @@ var en = "Retinex", tn = [
 		value: "highlightsPlus",
 		label: "Highlights+"
 	}
-], nn = [
+], en = [
 	{
 		value: "lab",
 		label: "L*a*b*"
@@ -2361,7 +2361,7 @@ var en = "Retinex", tn = [
 		value: "hslLinear",
 		label: "HSL linear"
 	}
-], rn = [
+], tn = [
 	{
 		value: "none",
 		label: "None"
@@ -2382,7 +2382,7 @@ var en = "Retinex", tn = [
 		value: "free",
 		label: "Free"
 	}
-], an = [
+], nn = [
 	{
 		value: "none",
 		label: "None"
@@ -2399,7 +2399,7 @@ var en = "Retinex", tn = [
 		value: "total",
 		label: "Sharp mask (total)"
 	}
-], on = [
+], rn = [
 	{
 		value: "standard",
 		label: "Standard"
@@ -2420,7 +2420,7 @@ var en = "Retinex", tn = [
 		value: "transmissionFixed",
 		label: "Transmission (fixed)"
 	}
-], sn = [
+], an = [
 	{
 		value: String(e.linear),
 		label: "Linear"
@@ -2441,18 +2441,18 @@ var en = "Retinex", tn = [
 		value: String(e.catmullRom),
 		label: "Flexible"
 	}
-], cn = [{
+], on = [{
 	value: String(t.linear),
 	label: "Linear"
 }, {
 	value: String(t.controlPoints),
 	label: "Control points"
-}], ln = [
+}], sn = [
 	"Highlights",
 	"Lights",
 	"Darks",
 	"Shadows"
-], un = [
+], cn = [
 	{
 		label: "Low split",
 		name: "Shadows split"
@@ -2469,7 +2469,7 @@ var en = "Retinex", tn = [
 	min: 5,
 	max: 95,
 	step: 1
-}, dn = {
+}, ln = {
 	highlightThreshold: "Highlight",
 	maskHighlights: "Mask highs",
 	maskHighlightsWidth: "Highs width",
@@ -2480,7 +2480,7 @@ var en = "Retinex", tn = [
 	scaleGradient: "Gaussian",
 	transmissionGradient: "Transmission",
 	strengthGradient: "Mix gradient"
-}, fn = {
+}, un = {
 	method: "Where Retinex acts most: Low on dark tones, Uniform evenly, High on bright tones. Highlight, for the magenta cast of highlights, also scales chroma by the Strength=f(H) curve; Highlights+ eases the effect off over the brightest tones.",
 	space: "The lightness Retinex works on: L*a*b* lightness, or HSL lightness through a logarithmic or a linear map.",
 	gamma: "Restores tones with a gamma applied before Retinex and undone after it. Free sets your own gamma and slope.",
@@ -2503,7 +2503,7 @@ var en = "Retinex", tn = [
 	scaleGradient: "Gaussian gradient: how the radius and the number of blurs change from one iteration to the next.",
 	transmissionGradient: "Transmission gradient: how the contrast and the threshold change from one iteration to the next.",
 	strengthGradient: "Strength gradient: how the strength changes from one iteration to the next."
-}, pn = [
+}, dn = [
 	"iterations",
 	"maskMethod",
 	"lightnessCurve",
@@ -2512,26 +2512,26 @@ var en = "Retinex", tn = [
 	"transmissionCurve",
 	"median"
 ];
-function mn() {
-	let { Slider: t } = S.components, { Button: n, Field: r, Section: i, SegmentedControl: a, Select: o, Stack: s, Toggle: c } = S.ui, l = S.develop.useParamScope(), u = L(l.getParams()), d = $t();
+function fn() {
+	let { Slider: t } = S.components, { Button: n, Field: r, Section: i, SegmentedControl: a, Select: o, Stack: s, Toggle: c } = S.ui, l = S.develop.useParamScope(), u = I(l.getParams()), d = Zt();
 	x.useEffect(() => (S.develop.prewarmStages(), S.develop.onSourcePixels(() => {
-		L(l.getParams()).on || S.develop.prewarmStages();
+		I(l.getParams()).on || S.develop.prewarmStages();
 	})), []);
-	let f = () => L(l.getParams()), p = (e, t) => l.setParams(et(e, t)), m = (e) => l.commit(`${en}: ${e}`), h = (e, n = !1) => {
-		let r = D[e];
+	let f = () => I(l.getParams()), p = (e, t) => l.setParams(Qe(e, t)), m = (e) => l.commit(`${Qt}: ${e}`), h = (e, n = !1) => {
+		let r = O[e];
 		return /* @__PURE__ */ x.createElement(t, {
 			key: e,
-			label: dn[e] ?? q[e],
-			title: fn[e],
+			label: ln[e] ?? q[e],
+			title: un[e],
 			disabled: n,
 			value: u[e],
 			min: r.min,
 			max: r.max,
 			step: r.step,
-			defaultValue: O[e],
+			defaultValue: k[e],
 			onChange: (t) => p({
 				...f(),
-				[e]: xe(t, r)
+				[e]: ve(t, r)
 			}, [e]),
 			onCommit: () => m(q[e].toLowerCase())
 		});
@@ -2540,7 +2540,7 @@ function mn() {
 		label: q[e]
 	}, /* @__PURE__ */ x.createElement(o, {
 		ariaLabel: q[e],
-		title: fn[e],
+		title: un[e],
 		value: u[e],
 		options: t,
 		onChange: (n) => {
@@ -2557,15 +2557,15 @@ function mn() {
 		}, /* @__PURE__ */ x.createElement(r, { label: h }, /* @__PURE__ */ x.createElement(o, {
 			ariaLabel: `${h} type`,
 			value: String(d),
-			options: n ? cn : sn,
+			options: n ? on : an,
 			onChange: (e) => {
 				let r = Number(e);
 				r !== (f()[t][0] ?? 0) && (p({
 					...f(),
-					[t]: hn(t, r, n, a)
+					[t]: pn(t, r, n, a)
 				}, [t]), m(h));
 			}
-		})), d === e.parametric && !n ? v(t) : d === 0 ? null : /* @__PURE__ */ x.createElement(oe, {
+		})), d === e.parametric && !n ? v(t) : d === 0 ? null : /* @__PURE__ */ x.createElement(ie, {
 			label: h,
 			curve: l,
 			flat: n,
@@ -2580,7 +2580,7 @@ function mn() {
 			onReset: () => {
 				p({
 					...f(),
-					[t]: O[t]
+					[t]: k[t]
 				}, [t]), m(h);
 			}
 		}));
@@ -2592,7 +2592,7 @@ function mn() {
 				[e]: r
 			}, [e]);
 		};
-		return /* @__PURE__ */ x.createElement(s, { gap: 2 }, ln.map((i, a) => /* @__PURE__ */ x.createElement(t, {
+		return /* @__PURE__ */ x.createElement(s, { gap: 2 }, sn.map((i, a) => /* @__PURE__ */ x.createElement(t, {
 			key: i,
 			label: i,
 			value: Math.round(n[4 + a] ?? 0),
@@ -2602,7 +2602,7 @@ function mn() {
 			defaultValue: 0,
 			onChange: (e) => r(4 + a, Math.round(Math.min(Math.max(e, -100), 100))),
 			onCommit: () => m(`${q[e]} ${i.toLowerCase()}`)
-		})), un.map(({ label: i, name: a }, o) => /* @__PURE__ */ x.createElement(t, {
+		})), cn.map(({ label: i, name: a }, o) => /* @__PURE__ */ x.createElement(t, {
 			key: a,
 			label: i,
 			title: a,
@@ -2616,7 +2616,7 @@ function mn() {
 				75
 			][o],
 			onChange: (e) => {
-				let t = xe(e, Q) / 100, i = [
+				let t = ve(e, Q) / 100, i = [
 					n[1],
 					n[2],
 					n[3]
@@ -2629,16 +2629,7 @@ function mn() {
 	return /* @__PURE__ */ x.createElement(s, {
 		gap: 6,
 		style: { padding: 12 }
-	}, /* @__PURE__ */ x.createElement(c, {
-		checked: u.on,
-		label: q.on,
-		onChange: (e) => {
-			p({
-				...f(),
-				on: e
-			}, ["on"]), m(e ? "on" : "off");
-		}
-	}), /* @__PURE__ */ x.createElement(a, {
+	}, /* @__PURE__ */ x.createElement(a, {
 		size: "sm",
 		value: y ? "advanced" : "standard",
 		options: [{
@@ -2653,19 +2644,19 @@ function mn() {
 				...f(),
 				advanced: t
 			};
-			if (!t) for (let e of pn) gn(n, O, e);
-			p(n, t ? ["advanced"] : ["advanced", ...pn]), t || Z("standard"), m(t ? "advanced" : "standard");
+			if (!t) for (let e of dn) mn(n, k, e);
+			p(n, t ? ["advanced"] : ["advanced", ...dn]), t || Z("standard"), m(t ? "advanced" : "standard");
 		}
-	}), g("method", tn), g("space", nn), /* @__PURE__ */ x.createElement(s, { gap: 2 }, h("strength"), h("radius"), h("contrast"), w ? h("highlightThreshold") : null, u.method === "highlightsPlus" ? /* @__PURE__ */ x.createElement(x.Fragment, null, h("protectFrom"), h("protectSoftness"), h("protectAmount")) : null), y ? /* @__PURE__ */ x.createElement(r, { label: "Process" }, /* @__PURE__ */ x.createElement(o, {
+	}), g("method", $t), g("space", en), /* @__PURE__ */ x.createElement(s, { gap: 2 }, h("strength"), h("radius"), h("contrast"), w ? h("highlightThreshold") : null, u.method === "highlightsPlus" ? /* @__PURE__ */ x.createElement(x.Fragment, null, h("protectFrom"), h("protectSoftness"), h("protectAmount")) : null), y ? /* @__PURE__ */ x.createElement(r, { label: "Process" }, /* @__PURE__ */ x.createElement(o, {
 		ariaLabel: "Process",
-		title: fn.view,
+		title: un.view,
 		value: d,
-		options: on,
+		options: rn,
 		onChange: (e) => {
-			let t = ve.find((t) => t === e);
+			let t = he.find((t) => t === e);
 			t && Z(t);
 		}
-	})) : null, y ? /* @__PURE__ */ x.createElement(i, { title: "Mask" }, /* @__PURE__ */ x.createElement(s, { gap: 6 }, g("maskMethod", an), u.maskMethod === "none" ? null : /* @__PURE__ */ x.createElement(x.Fragment, null, _("maskCurve", !1, !1, 0), /* @__PURE__ */ x.createElement(s, { gap: 2 }, h("maskHighlights"), h("maskHighlightsWidth"), h("maskShadows"), h("maskShadowsWidth"), u.maskMethod === "gaussian" ? h("maskRadius") : null)))) : null, /* @__PURE__ */ x.createElement(i, { title: "Settings" }, /* @__PURE__ */ x.createElement(s, { gap: 6 }, y ? /* @__PURE__ */ x.createElement(i, { title: "Equalizer" }, /* @__PURE__ */ x.createElement(s, { gap: 6 }, u.space === "lab" ? _("lightnessCurve", !1, !1, 0) : _("lightnessCurveHsl", !1, !1, 0), b ? _("hueCurve", !0, !0, .5, !0) : null, g("gamma", rn), u.gamma === "free" ? /* @__PURE__ */ x.createElement(s, { gap: 2 }, h("gammaValue"), h("gammaSlope")) : null)) : null, y && !C ? /* @__PURE__ */ x.createElement(i, { title: "Tone mapping" }, /* @__PURE__ */ x.createElement(s, { gap: 2 }, h("iterations"), h("scaleGradient", u.iterations <= 1), h("transmissionGradient", u.iterations <= 1), h("strengthGradient", u.iterations <= 1))) : null, /* @__PURE__ */ x.createElement(i, { title: "Transmission" }, /* @__PURE__ */ x.createElement(s, { gap: 6 }, y && !C ? _("transmissionCurve", !0, !1, 0) : null, /* @__PURE__ */ x.createElement(s, { gap: 2 }, h("scales"), C ? null : h("threshold")), y && !C ? /* @__PURE__ */ x.createElement(c, {
+	})) : null, y ? /* @__PURE__ */ x.createElement(i, { title: "Mask" }, /* @__PURE__ */ x.createElement(s, { gap: 6 }, g("maskMethod", nn), u.maskMethod === "none" ? null : /* @__PURE__ */ x.createElement(x.Fragment, null, _("maskCurve", !1, !1, 0), /* @__PURE__ */ x.createElement(s, { gap: 2 }, h("maskHighlights"), h("maskHighlightsWidth"), h("maskShadows"), h("maskShadowsWidth"), u.maskMethod === "gaussian" ? h("maskRadius") : null)))) : null, /* @__PURE__ */ x.createElement(i, { title: "Settings" }, /* @__PURE__ */ x.createElement(s, { gap: 6 }, y ? /* @__PURE__ */ x.createElement(i, { title: "Equalizer" }, /* @__PURE__ */ x.createElement(s, { gap: 6 }, u.space === "lab" ? _("lightnessCurve", !1, !1, 0) : _("lightnessCurveHsl", !1, !1, 0), b ? _("hueCurve", !0, !0, .5, !0) : null, g("gamma", tn), u.gamma === "free" ? /* @__PURE__ */ x.createElement(s, { gap: 2 }, h("gammaValue"), h("gammaSlope")) : null)) : null, y && !C ? /* @__PURE__ */ x.createElement(i, { title: "Tone mapping" }, /* @__PURE__ */ x.createElement(s, { gap: 2 }, h("iterations"), h("scaleGradient", u.iterations <= 1), h("transmissionGradient", u.iterations <= 1), h("strengthGradient", u.iterations <= 1))) : null, /* @__PURE__ */ x.createElement(i, { title: "Transmission" }, /* @__PURE__ */ x.createElement(s, { gap: 6 }, y && !C ? _("transmissionCurve", !0, !1, 0) : null, /* @__PURE__ */ x.createElement(s, { gap: 2 }, h("scales"), C ? null : h("threshold")), y && !C ? /* @__PURE__ */ x.createElement(c, {
 		checked: u.median,
 		label: q.median,
 		onChange: (e) => {
@@ -2678,51 +2669,55 @@ function mn() {
 		size: "sm",
 		onClick: () => {
 			let e = {
-				...O,
+				...k,
 				on: f().on,
 				advanced: f().advanced
 			};
-			p(e, Object.keys(O).filter((e) => e !== "on" && e !== "advanced")), Z("standard"), m("reset");
+			p(e, Object.keys(k).filter((e) => e !== "on" && e !== "advanced")), Z("standard"), m("reset");
 		}
 	}, "Reset"));
 }
-var hn = (e, t, n, r) => O[e][0] === t ? [...O[e]] : h(t, n, r), gn = (e, t, n) => {
+var pn = (e, t, n, r) => k[e][0] === t ? [...k[e]] : h(t, n, r), mn = (e, t, n) => {
 	e[n] = t[n];
-}, _n = `${ze}.panel`, $ = null;
-function vn() {
+}, hn = `${Ie}.panel`, $ = null;
+function gn() {
 	let e = S.stores.useDevelopStore.getState();
-	e.setDynParams(rt()), Z("standard"), e.commitEdit(`${en} reset`);
+	e.setDynParams(tt()), Z("standard"), e.commitEdit(`${Qt} reset`);
 }
-var yn = `${A}.`;
-function bn(e, t) {
-	for (let n in e) if (n.startsWith(yn) && e[n] !== t[n]) return !0;
-	for (let n in t) if (n.startsWith(yn) && !(n in e)) return !0;
+var _n = `${j}.`;
+function vn(e, t) {
+	for (let n in e) if (n.startsWith(_n) && e[n] !== t[n]) return !0;
+	for (let n in t) if (n.startsWith(_n) && !(n in e)) return !0;
 	return !1;
 }
-function xn(e) {
-	C(e), e.registerProcessingStage(Yt()), e.registerPanel({
-		id: _n,
-		title: en,
-		component: mn,
+function yn(e) {
+	C(e), e.registerProcessingStage(qt()), e.registerPanel({
+		id: hn,
+		title: Qt,
+		component: fn,
 		defaultDock: {
 			module: "develop",
 			direction: "right",
 			width: 280
 		},
 		modules: ["develop"],
-		onReset: vn
-	}), $?.(), Zt(L(e.stores.useDevelopStore.getState().paramBag).iterations), $ = e.stores.useDevelopStore.subscribe((e, t) => {
+		onReset: gn,
+		switch: {
+			param: F("on"),
+			patch: (e, t) => R(I(t))
+		}
+	}), $?.(), Yt(I(e.stores.useDevelopStore.getState().paramBag).iterations), $ = e.stores.useDevelopStore.subscribe((e, t) => {
 		let n = e.photoId !== t.photoId;
-		if (n && Z("standard"), e.paramBag === t.paramBag || !n && !bn(e.paramBag, t.paramBag)) return;
-		Zt(L(e.paramBag).iterations);
-		let r = nt(e.paramBag);
+		if (n && Z("standard"), e.paramBag === t.paramBag || !n && !vn(e.paramBag, t.paramBag)) return;
+		Yt(I(e.paramBag).iterations);
+		let r = et(e.paramBag);
 		r && e.setDynParams(r);
 	});
 }
-function Sn() {
-	$?.(), $ = null, Qt();
+function bn() {
+	$?.(), $ = null, Xt();
 }
 //#endregion
-export { _n as PANEL_ID, xn as activate, Sn as deactivate };
+export { hn as PANEL_ID, yn as activate, bn as deactivate };
 
 //# sourceMappingURL=index.js.map

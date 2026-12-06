@@ -32,6 +32,7 @@ import type {
   SliderProps,
   SourcePixels,
   StackProps,
+  TrackGradients,
   ToggleProps,
 } from "../../src/safelight";
 
@@ -178,7 +179,26 @@ export function fakeApi(initial: Record<string, unknown> = {}): Rig {
 
 const e = React.createElement;
 
+/** Core's track gradients (src/ui/track-gradients.ts), as the host draws them. */
+const byte = (v: number) => Math.round(Math.min(Math.max(v, 0), 1) * 255);
+const cssRgb = (c: readonly number[]) => `rgb(${c.map(byte).join(", ")})`;
+const hslToRgb = (hue: number, saturation: number, lightness: number): [number, number, number] => {
+  const s = saturation / 100;
+  const l = lightness / 100;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => {
+    const k = (n + hue / 30) % 12;
+    return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  };
+  return [f(0), f(8), f(4)];
+};
+const gradients: Pick<TrackGradients, "hue"> = {
+  hue: ({ saturation = 100, lightness = 50, from = 0, to = 360, stops = 13, toRgb = hslToRgb } = {}) =>
+    `linear-gradient(to right, ${Array.from({ length: stops }, (_, i) => cssRgb(toRgb(from + ((to - from) * i) / (stops - 1), saturation, lightness))).join(", ")})`,
+};
+
 const ui: Host["ui"] = {
+  gradients,
   Stack: (props: StackProps) => e("div", { "data-stack": "", "data-gap": props.gap, style: props.style }, props.children),
   Row: (props: RowProps) => e("div", { "data-row": "" }, props.children),
   Field: (props: FieldProps) => e("label", { "data-field": "" }, e("span", null, props.label), props.children),

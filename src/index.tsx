@@ -11,7 +11,7 @@
 // rawimagesource.cc: Copyright (c) 2004-2010 Gabor Horvath <hgabor@rawtherapee.com>
 
 import { RetinexPanel, TITLE } from "./Panel";
-import { EXT_ID, STAGE_ID, readParams, rederivePatch, resetPatch } from "./params";
+import { EXT_ID, STAGE_ID, derivedPatch, qualified, readParams, rederivePatch, resetPatch } from "./params";
 import { api, initRuntime, type DevelopView, type Host } from "./rt";
 import { retinexStage } from "./stage";
 import { forgetView, setView, setViewIterations } from "./view";
@@ -46,6 +46,7 @@ export function activate(host: Host): void {
     defaultDock: { module: "develop", direction: "right", width: 280 },
     modules: ["develop"],
     onReset: reset,
+    switch: { param: qualified("on"), patch: (_on, params) => derivedPatch(readParams(params)) },
   });
 
   unsubscribe?.();
