@@ -8,9 +8,9 @@
 
 import { DERIVED_SIZES, RANGES } from "./model";
 import { INLINE_HELPERS, inlineGlsl, passProgram, type PassId } from "./glsl";
-import { CHOICES, CHOICE_KEYS, CURVE_KEYS, DRAW_KEYS, NUMERIC_KEYS, STAGE_ID, SWITCH_KEYS, VIEW_KEY, VIEW_P1_KEY, bagValue, curveVec4 } from "./params";
+import { CHOICES, CHOICE_KEYS, CURVE_KEYS, DRAW_KEYS, NUMERIC_KEYS, STAGE_ID, SWITCH_KEYS, VIEW_KEY, VIEW_P1_KEY, bagValue, curveVec4, derivedValues, readParams, qualified, type ChoiceKey, type DerivedValues } from "./params";
 import { DEFAULT_PARAMS } from "./model";
-import type { ProcessingStageContribution, StagePass, UniformDeclaration } from "./safelight";
+import type { ProcessingStageContribution, StagePass, UniformDeclaration, UniformValue } from "./safelight";
 
 export const PRIORITY = 55;
 /** The most draws a pass takes (the host's cap). */
@@ -62,21 +62,45 @@ export const LABELS: Record<string, string> = {
   gainCurve: "Gain transmission",
 };
 
+const CHOICE_NAMES: Record<string, string> = {
+  low: "Low",
+  uniform: "Uniform",
+  high: "High",
+  highlight: "Highlight",
+  highlightsPlus: "Highlights+",
+  lab: "L*a*b*",
+  hslLog: "HSL logarithmic",
+  hslLinear: "HSL linear",
+  none: "None",
+  middle: "Middle",
+  free: "Free",
+  gaussian: "Gaussian mask",
+  partial: "Sharp mask (partial)",
+  total: "Sharp mask (total)",
+};
+
+/** A choice's options as its select lists them, in stored-index order. */
+export function choiceOptions(key: ChoiceKey): { value: string; label: string }[] {
+  return CHOICES[key].map((value) => ({ value, label: CHOICE_NAMES[value] }));
+}
+
 function editUniforms(): UniformDeclaration[] {
   const out: UniformDeclaration[] = [];
   for (const key of SWITCH_KEYS) out.push({ key, glslType: "bool", default: DEFAULT_PARAMS[key], label: LABELS[key] });
   for (const key of CHOICE_KEYS) {
-    out.push({ key, glslType: "int", default: bagValue(DEFAULT_PARAMS, key) as number, range: { min: 0, max: CHOICES[key].length - 1, step: 1 }, label: LABELS[key] });
+    out.push({ key, glslType: "int", default: bagValue(DEFAULT_PARAMS, key) as number, range: { min: 0, max: CHOICES[key].length - 1, step: 1 }, label: LABELS[key], display: { options: choiceOptions(key).map((o) => o.label) } });
   }
   for (const key of NUMERIC_KEYS) out.push({ key, glslType: "float", default: DEFAULT_PARAMS[key], range: { ...RANGES[key] }, label: LABELS[key] });
   for (const key of CURVE_KEYS) out.push({ key, glslType: "vec4", length: curveVec4(key), default: bagValue(DEFAULT_PARAMS, key) as number[], label: LABELS[key] });
-  for (const key of DRAW_KEYS) out.push({ key, glslType: "int", default: 0 });
+  for (const key of DRAW_KEYS) out.push({ key, glslType: "int", default: 0, derived: true });
   return out;
 }
 
 const derived = (key: string): UniformDeclaration => {
   const n = DERIVED_SIZES[key];
-  return n === 1 ? { key, glslType: "vec4", default: [0, 0, 0, 0] } : { key, glslType: "vec4", length: n, default: new Array<number>(4 * n).fill(0) };
+  return n === 1
+    ? { key, glslType: "vec4", default: [0, 0, 0, 0], derived: true }
+    : { key, glslType: "vec4", length: n, default: new Array<number>(4 * n).fill(0), derived: true };
 };
 
 const view = (id: PassId): UniformDeclaration => ({ key: id === 1 ? VIEW_P1_KEY : VIEW_KEY, glslType: "int", default: 0 });
@@ -103,6 +127,12 @@ function pass(id: PassId): StagePass {
   };
 }
 
+/** The derived uniforms of an edit; `values` are keyed by uniform key. */
+export function deriveUniforms(values: Readonly<Record<string, UniformValue>>): DerivedValues {
+  const bag = Object.fromEntries(Object.entries(values).map(([key, value]) => [qualified(key), value]));
+  return derivedValues(readParams(bag));
+}
+
 export function retinexStage(): ProcessingStageContribution {
   return {
     id: STAGE_ID,
@@ -114,6 +144,7 @@ export function retinexStage(): ProcessingStageContribution {
     helpers: INLINE_HELPERS,
     uniforms: editUniforms(),
     passes: [pass(1), pass(2), pass(3)],
+    deriveUniforms,
     dormantWhen: { p1Draws: 0, p2Draws: 0, p3Draws: 0 },
     presetScope: "global",
   };

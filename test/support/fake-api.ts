@@ -44,6 +44,8 @@ export interface Rig {
   params(): Readonly<Record<string, unknown>>;
   /** The labels of the undo steps the extension made, in order. */
   commits: string[];
+  /** The detail each undo step was committed with, by commit. */
+  details: (string | undefined)[];
   /** Every setViewValues call, in order. */
   viewValues: (Record<string, unknown> | null)[];
   /** How many times the extension hinted that its stages are about to be needed. */
@@ -79,6 +81,7 @@ export function fakeApi(initial: Record<string, unknown> = {}): Rig {
   const panels: PanelContribution[] = [];
   const stages: ProcessingStageContribution[] = [];
   const commits: string[] = [];
+  const details: (string | undefined)[] = [];
   const viewValues: (Record<string, unknown> | null)[] = [];
   let prewarms = 0;
   const sourceListeners = new Set<(pixels: SourcePixels) => void>();
@@ -105,7 +108,7 @@ export function fakeApi(initial: Record<string, unknown> = {}): Rig {
       getParam: (key) => (key in params ? params[key] : defaults.get(key)),
       getParams: () => develop.getState().paramBag,
       setParams: (patch) => develop.getState().setDynParams(patch),
-      commit: (label) => void commits.push(label),
+      commit: (label, options) => void (commits.push(label), details.push(options?.detail)),
     };
   }
 
@@ -154,6 +157,7 @@ export function fakeApi(initial: Record<string, unknown> = {}): Rig {
     stages,
     params: () => develop.getState().paramBag,
     commits,
+    details,
     viewValues,
     prewarms: () => prewarms,
     replace: (params) => develop.setState({ paramBag: { ...params } }),

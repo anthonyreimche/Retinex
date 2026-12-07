@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PARAMS, type Params } from "../src/model";
-import { DERIVED_KEYS, bagPatch, editPatch, packCurve, qualified, readParams, rederivePatch, resetPatch, unpackCurve } from "../src/params";
+import { DERIVED_KEYS, DRAW_KEYS, bagPatch, derivedValues, editPatch, packCurve, qualified, readParams, resetPatch, unpackCurve } from "../src/params";
 
 const full = (p: Partial<Params>): Params => ({ ...DEFAULT_PARAMS, ...p, on: true });
 
@@ -65,25 +65,25 @@ describe("the bag", () => {
     expect(flat([1])).toBeNull();
   });
 
-  it("writes the derived values only while on, and clears them when off", () => {
-    const on = bagPatch(full({}));
-    for (const key of DERIVED_KEYS) expect(Array.isArray(on[qualified(key)])).toBe(true);
-    const off = resetPatch();
-    for (const key of DERIVED_KEYS) expect(off[qualified(key)]).toBeUndefined();
-    expect(off[qualified("p1Draws")]).toBe(0);
+  it("stores no derived value: the bag holds the edit alone", () => {
+    for (const patch of [bagPatch(full({})), resetPatch()]) {
+      for (const key of [...DERIVED_KEYS, ...DRAW_KEYS]) expect(patch).not.toHaveProperty(qualified(key));
+    }
   });
 
-  it("re-derives a bag whose derived values disagree with its edit", () => {
-    const bag = { ...bagPatch(full({ radius: 40 })), [qualified("radius")]: 60 };
-    const fix = rederivePatch(bag);
-    expect(fix).not.toBeNull();
-    expect(rederivePatch({ ...bag, ...fix })).toBeNull();
-    expect(rederivePatch({})).toBeNull();
+  it("derives every value while on, and the defaults, no draws, while off", () => {
+    const on = derivedValues(full({}));
+    for (const key of DERIVED_KEYS) expect(Array.isArray(on[key])).toBe(true);
+    expect(on.p3Draws).toBe(1);
+    const off = derivedValues(DEFAULT_PARAMS);
+    for (const key of DERIVED_KEYS) expect((off[key] as number[]).every((v) => v === 0)).toBe(true);
+    expect([off.p1Draws, off.p2Draws, off.p3Draws]).toEqual([0, 0, 0]);
   });
 
   it("writes only the edited keys and the derived values from a control", () => {
     const patch = editPatch(full({ strength: 40 }), ["strength"]);
     expect(patch[qualified("strength")]).toBe(40);
     expect(patch[qualified("radius")]).toBeUndefined();
+    expect(Object.keys(patch)).toEqual([qualified("strength")]);
   });
 });

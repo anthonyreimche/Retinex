@@ -15,7 +15,7 @@
 
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PARAMS, VIEWS, rtParams, type Params, type View } from "@rx/model";
-import { bagPatch, qualified, resetPatch, VIEW_KEY, VIEW_P1_KEY } from "@rx/params";
+import { bagPatch as editBag, derivedValues, qualified, VIEW_KEY, VIEW_P1_KEY } from "@rx/params";
 import { retinexStage } from "@rx/stage";
 import { SAFELIGHT, XYZ_FROM_SRGB, retinex, rgb2lab } from "@rx-test/reference/rtref";
 import { CURRENT_PROCESS_VERSION } from "@/catalog/process-version";
@@ -72,6 +72,15 @@ function texture(w: number, h: number): FloatImage {
     return [toHalf(Math.max(0.001, rgb[0])), toHalf(Math.max(0.001, rgb[1])), toHalf(Math.max(0.001, rgb[2]))];
   });
 }
+
+/** The renderer binds its derived uniforms from the bag, as the window's
+ *  deriveUniforms fills them in the app: the edit and what it derives. */
+const withDerived = (p: Params): Record<string, unknown> => ({
+  ...editBag(p),
+  ...Object.fromEntries(Object.entries(derivedValues(p)).map(([key, value]) => [qualified(key), value])),
+});
+const bagPatch = withDerived;
+const resetPatch = (): Record<string, unknown> => withDerived(DEFAULT_PARAMS);
 
 const W = 320;
 const H = 200;

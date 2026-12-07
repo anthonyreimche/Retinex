@@ -3,10 +3,12 @@
 
 import { describe, expect, it } from "vitest";
 import { helperFetches } from "./support/fetch-budget";
+import type { UniformValue } from "../src/safelight";
 import { DERIVED_MARK, DERIVED_SIZES, type Params, DEFAULT_PARAMS, derive } from "../src/model";
-import { DERIVED_KEYS, VIEW_KEY, VIEW_P1_KEY, qualified, bagPatch } from "../src/params";
-import { PASS_KEYS, PRIORITY, resultSampler, retinexStage } from "../src/stage";
+import { DERIVED_KEYS, DRAW_KEYS, derivedValues, VIEW_KEY, VIEW_P1_KEY, qualified, bagPatch } from "../src/params";
+import { PASS_KEYS, PRIORITY, choiceOptions, deriveUniforms, resultSampler, retinexStage } from "../src/stage";
 
+const STAGE_PREFIX = `${qualified("")}`;
 const stage = retinexStage();
 const passes = stage.passes ?? [];
 const full = (p: Partial<Params>): Params => ({ ...DEFAULT_PARAMS, ...p, on: true });
@@ -156,9 +158,30 @@ describe("the stage", () => {
     expect(helperFetches("rtBlurAt", p1) + helperFetches("rtMasked", p1) + helperFetches("rtSourceAt", p1)).toBeLessThanOrEqual(11);
   });
 
-  it("writes the draw counts the schedule needs", () => {
-    const bag = bagPatch(full({}));
-    expect(bag[qualified("p3Draws")]).toBe(1);
-    expect(Number(bag[qualified("p1Draws")])).toBeGreaterThan(30);
+  it("derives the draw counts the schedule needs, from the stored edit alone", () => {
+    const values = Object.fromEntries(Object.entries(bagPatch(full({}))).map(([key, value]) => [key.slice(STAGE_PREFIX.length), value as UniformValue]));
+    const derived = deriveUniforms(values);
+    expect(derived.p3Draws).toBe(1);
+    expect(Number(derived.p1Draws)).toBeGreaterThan(30);
+    expect(derived).toEqual(derivedValues(full({})));
+  });
+
+  it("flags every derived uniform, in the stage and in each pass, and nothing else", () => {
+    const flagged = (us: readonly { key: string; derived?: boolean }[]) => us.filter((u) => u.derived === true).map((u) => u.key).sort();
+    expect(flagged(stage.uniforms)).toEqual([...DRAW_KEYS].sort());
+    for (const [i, pass] of passes.entries()) {
+      const own = (pass.uniforms ?? []).filter((u) => u.key !== VIEW_KEY && u.key !== VIEW_P1_KEY);
+      expect(flagged(own), `pass ${i + 1}`).toEqual(own.map((u) => u.key).sort());
+    }
+    expect(stage.deriveUniforms).toBeTypeOf("function");
+  });
+
+  it("names each choice as its select does, in stored order", () => {
+    const options = (key: string) => stage.uniforms.find((u) => u.key === key)?.display?.options;
+    expect(options("method")).toEqual(["Low", "Uniform", "High", "Highlight", "Highlights+"]);
+    expect(options("space")).toEqual(["L*a*b*", "HSL logarithmic", "HSL linear"]);
+    expect(options("gamma")).toEqual(["None", "Low", "Middle", "High", "Free"]);
+    expect(options("maskMethod")).toEqual(["None", "Gaussian mask", "Sharp mask (partial)", "Sharp mask (total)"]);
+    expect(choiceOptions("space").map((o) => o.value)).toEqual(["lab", "hslLog", "hslLinear"]);
   });
 });

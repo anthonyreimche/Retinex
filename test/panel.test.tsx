@@ -88,6 +88,14 @@ describe("the panel", () => {
     expect(labels().slice(0, 7)).toEqual(["Strength", "Radius", "Contrast", "Highlight", "Protect from", "Softness", "Protection"]);
   });
 
+  it("commits the switch between Standard and Advanced with what it did, whatever it reset", () => {
+    const { rig, button } = setup({ [qualified("on")]: true });
+    fireEvent.click(button("Advanced"));
+    fireEvent.click(button("Standard"));
+    expect(rig.commits).toEqual(["Retinex: advanced", "Retinex: standard"]);
+    expect(rig.details).toEqual(["Advanced", "Standard"]);
+  });
+
   it("shows Advanced's mask, equalizer and tone mapping", () => {
     const { button, sections, select, labels, sectionLabels } = setup();
     fireEvent.click(button("Advanced"));
@@ -293,6 +301,7 @@ describe("the panel", () => {
     expect(rig.commits.at(-1)).toBe("Retinex: L=f(L) lights");
     act(() => slider("Low split").onCommit?.());
     expect(rig.commits.at(-1)).toBe("Retinex: L=f(L) shadows split");
+    expect(rig.details.slice(-2)).toEqual(["Lights 30", "Low split 40"]);
   });
 
   it("names each split in full in its tooltip", () => {
@@ -309,6 +318,7 @@ describe("the panel", () => {
     act(() => rig.editor("Transmission map").onChange(nodesOf(DEFAULT_TRANSMISSION, true).map((n, i) => (i === 1 ? { ...n, y: node.y + 0.05 } : n))));
     act(() => rig.editor("Transmission map").onCommit("move"));
     expect(rig.commits.at(-1)).toBe("Retinex: Transmission map");
+    expect(rig.details.at(-1)).toBe("Control points");
     const left = view.container.querySelector<HTMLInputElement>('input[aria-label="Left tangent"]');
     if (!left) throw new Error("no tangent input");
     fireEvent.change(left, { target: { value: "0.1" } });
@@ -347,11 +357,11 @@ describe("the panel", () => {
     expect(sliderElements().filter((el) => el.parentElement?.hasAttribute("title"))).toEqual([]);
   });
 
-  it("writes a drag live with its derived values and commits on release", () => {
+  it("writes a drag live, with no derived value, and commits on release", () => {
     const { rig, slider } = setup({ [qualified("on")]: true });
     act(() => slider("Strength").onChange(55));
     expect(rig.params()[qualified("strength")]).toBe(55);
-    expect(Array.isArray(rig.params()[qualified("rtIters")])).toBe(true);
+    expect(rig.params()).not.toHaveProperty(qualified("rtIters"));
     expect(rig.commits).toEqual([]);
     act(() => slider("Strength").onCommit?.());
     expect(rig.commits).toEqual(["Retinex: strength"]);

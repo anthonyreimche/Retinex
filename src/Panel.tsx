@@ -17,36 +17,11 @@ import { CurveGraph } from "./Graph";
 import { DEFAULT_PARAMS, RANGES, VIEWS, snapTo, type CurveKey, type NumericKey, type Params } from "./model";
 import { editPatch, readParams, type EditKey } from "./params";
 import { React, api } from "./rt";
-import { LABELS } from "./stage";
+import { LABELS, choiceOptions } from "./stage";
 import { setView, useView } from "./view";
 
 export const TITLE = "Retinex";
 
-const METHOD_OPTIONS = [
-  { value: "low", label: "Low" },
-  { value: "uniform", label: "Uniform" },
-  { value: "high", label: "High" },
-  { value: "highlight", label: "Highlight" },
-  { value: "highlightsPlus", label: "Highlights+" },
-];
-const SPACE_OPTIONS = [
-  { value: "lab", label: "L*a*b*" },
-  { value: "hslLog", label: "HSL logarithmic" },
-  { value: "hslLinear", label: "HSL linear" },
-];
-const GAMMA_OPTIONS = [
-  { value: "none", label: "None" },
-  { value: "low", label: "Low" },
-  { value: "middle", label: "Middle" },
-  { value: "high", label: "High" },
-  { value: "free", label: "Free" },
-];
-const MASK_OPTIONS = [
-  { value: "none", label: "None" },
-  { value: "gaussian", label: "Gaussian mask" },
-  { value: "partial", label: "Sharp mask (partial)" },
-  { value: "total", label: "Sharp mask (total)" },
-];
 const VIEW_OPTIONS = [
   { value: "standard", label: "Standard" },
   { value: "unsharp", label: "Unsharp mask" },
@@ -139,7 +114,7 @@ export function RetinexPanel() {
 
   const current = (): Params => readParams(scope.getParams());
   const write = (next: Params, keys: readonly EditKey[]) => scope.setParams(editPatch(next, keys));
-  const commit = (what: string) => scope.commit(`${TITLE}: ${what}`);
+  const commit = (what: string, detail?: string) => scope.commit(`${TITLE}: ${what}`, detail ? { detail } : undefined);
 
   const slider = (key: NumericKey, disabled = false) => {
     const range = RANGES[key];
@@ -180,18 +155,20 @@ export function RetinexPanel() {
     const value = p[key];
     const type = value[0] ?? 0;
     const label = LABELS[key];
+    const types = flat ? FLAT_TYPES : DIAGONAL_TYPES;
+    const typeName = (): string | undefined => types.find((t) => t.value === String(current()[key][0] ?? 0))?.label;
     return (
       <Stack key={key} gap={4}>
         <Field label={label}>
           <Select
             ariaLabel={`${label} type`}
             value={String(type)}
-            options={flat ? FLAT_TYPES : DIAGONAL_TYPES}
+            options={types}
             onChange={(v) => {
               const picked = Number(v);
               if (picked === (current()[key][0] ?? 0)) return;
               write({ ...current(), [key]: curveStart(key, picked, flat, identity) }, [key]);
-              commit(label);
+              commit(label, typeName());
             }}
           />
         </Field>
@@ -206,10 +183,10 @@ export function RetinexPanel() {
             identity={identity}
             hueBar={hueBar}
             onChange={(next) => write({ ...current(), [key]: next }, [key])}
-            onCommit={() => commit(label)}
+            onCommit={() => commit(label, typeName())}
             onReset={() => {
               write({ ...current(), [key]: DEFAULT_PARAMS[key] }, [key]);
-              commit(label);
+              commit(label, typeName());
             }}
           />
         ) : null}
@@ -236,7 +213,7 @@ export function RetinexPanel() {
             step={1}
             defaultValue={0}
             onChange={(v) => set(4 + k, Math.round(Math.min(Math.max(v, -100), 100)))}
-            onCommit={() => commit(`${LABELS[key]} ${name.toLowerCase()}`)}
+            onCommit={() => commit(`${LABELS[key]} ${name.toLowerCase()}`, `${name} ${Math.round(current()[key][4 + k] ?? 0)}`)}
           />
         ))}
         {SPLITS.map(({ label, name }, k) => (
@@ -255,7 +232,7 @@ export function RetinexPanel() {
               splits[k] = split;
               if (splits[0] < splits[1] && splits[1] < splits[2]) set(1 + k, split);
             }}
-            onCommit={() => commit(`${LABELS[key]} ${name.toLowerCase()}`)}
+            onCommit={() => commit(`${LABELS[key]} ${name.toLowerCase()}`, `${label} ${Math.round((current()[key][1 + k] ?? 0) * 100)}`)}
           />
         ))}
       </Stack>
@@ -282,11 +259,11 @@ export function RetinexPanel() {
           if (!on) for (const key of STANDARD_RESET) copyKey(next, DEFAULT_PARAMS, key);
           write(next, on ? ["advanced"] : ["advanced", ...STANDARD_RESET]);
           if (!on) setView("standard");
-          commit(on ? "advanced" : "standard");
+          commit(on ? "advanced" : "standard", on ? "Advanced" : "Standard");
         }}
       />
-      {choice("method", METHOD_OPTIONS)}
-      {choice("space", SPACE_OPTIONS)}
+      {choice("method", choiceOptions("method"))}
+      {choice("space", choiceOptions("space"))}
       <Stack gap={2}>
         {slider("strength")}
         {slider("radius")}
@@ -317,7 +294,7 @@ export function RetinexPanel() {
       {advanced ? (
         <Section title="Mask">
           <Stack gap={6}>
-            {choice("maskMethod", MASK_OPTIONS)}
+            {choice("maskMethod", choiceOptions("maskMethod"))}
             {p.maskMethod !== "none" ? (
               <>
                 {curve("maskCurve", false, false, 0)}
@@ -340,7 +317,7 @@ export function RetinexPanel() {
               <Stack gap={6}>
                 {p.space === "lab" ? curve("lightnessCurve", false, false, 0) : curve("lightnessCurveHsl", false, false, 0)}
                 {plainView ? curve("hueCurve", true, true, 0.5, true) : null}
-                {choice("gamma", GAMMA_OPTIONS)}
+                {choice("gamma", choiceOptions("gamma"))}
                 {p.gamma === "free" ? (
                   <Stack gap={2}>
                     {slider("gammaValue")}

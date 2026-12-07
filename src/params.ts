@@ -3,12 +3,13 @@
 // The param-bag contract. The edit sits under the stage's qualified keys:
 // switches as booleans, choices as their index, sliders as RawTherapee's
 // numbers, curves as fixed-size number lists (type, count, then the points as
-// RawTherapee's profile lists them). Derived keys hold the pass draw counts
-// and what the passes read (model.ts derive); they are written only while
-// the tool is on, and re-derived whenever they disagree with the edit.
+// RawTherapee's profile lists them). The pass draw counts and what the passes
+// read (model.ts derive) are the stage's derived uniforms: worked out from
+// the edit on every frame, never stored.
 
 import {
   DEFAULT_PARAMS,
+  DERIVED_SIZES,
   DIAGONAL_CURVES,
   FLAT_CURVES,
   GAMMAS,
@@ -139,45 +140,33 @@ export function bagValue(p: Params, key: EditKey): number | boolean | number[] {
   return p[key as NumericKey];
 }
 
-/** The draw counts and, while on, every derived value; off clears them. */
-export function derivedPatch(p: Params): Patch {
-  const counts = drawCounts(p);
-  const out: Patch = {};
-  for (const key of DRAW_KEYS) out[qualified(key)] = counts[key];
+export type DerivedValues = Record<string, number | number[]>;
+
+/** The draw counts and every derived value, as the uniforms bind them: the
+ *  stage derives them from its edit, so none is ever stored. Off, they are
+ *  the uniforms' defaults. */
+export function derivedValues(p: Params): DerivedValues {
+  const out: DerivedValues = { ...drawCounts(p) };
   const derived = p.on ? derive(p) : null;
-  for (const key of Object.keys(DERIVED_KEYS_REF)) out[qualified(key)] = derived ? derived[key] : undefined;
+  for (const key of DERIVED_KEYS) out[key] = derived ? derived[key] : new Array<number>(4 * DERIVED_SIZES[key]).fill(0);
   return out;
 }
 
-const DERIVED_KEYS_REF = derive({ ...DEFAULT_PARAMS, on: true });
-
 /** The derived keys, in a stable order. */
-export const DERIVED_KEYS: readonly string[] = Object.keys(DERIVED_KEYS_REF);
+export const DERIVED_KEYS: readonly string[] = Object.keys(DERIVED_SIZES);
 
-/** The whole edit and what it derives. */
+/** The whole edit. */
 export function bagPatch(p: Params): Patch {
   const out: Patch = {};
   for (const key of EDIT_KEYS) out[qualified(key)] = bagValue(p, key);
-  return { ...out, ...derivedPatch(p) };
+  return out;
 }
 
-/** `keys` of `p` and the derived values `p` needs: what a control writes. */
+/** `keys` of `p`: what a control writes. */
 export function editPatch(p: Params, keys: readonly EditKey[]): Patch {
   const out: Patch = {};
   for (const key of keys) out[qualified(key)] = bagValue(p, key);
-  return { ...out, ...derivedPatch(p) };
-}
-
-const sameValue = (a: unknown, b: unknown): boolean => {
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => Object.is(v, b[i]) || Math.abs(v - b[i]) < 1e-9);
-  return a === b;
-};
-
-/** The derived values the bag's edit needs, when the bag holds others. */
-export function rederivePatch(bag: Bag): Patch | null {
-  if (![...EDIT_KEYS, ...DRAW_KEYS].some((key) => qualified(key) in bag)) return null;
-  const want = derivedPatch(readParams(bag));
-  return Object.entries(want).every(([key, value]) => sameValue(bag[key], value)) ? null : want;
+  return out;
 }
 
 export const resetPatch = (): Patch => bagPatch(DEFAULT_PARAMS);

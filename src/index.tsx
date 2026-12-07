@@ -2,8 +2,7 @@
 //
 // A port of RawTherapee 5.13's Retinex: multi-scale Retinex on lightness.
 // Registers the decode stage (stage.ts) and the Develop panel (Panel.tsx),
-// keeps the bag's derived values in step with its edit, and puts the process
-// view back to Standard when another photo opens.
+// and puts the process view back to Standard when another photo opens.
 //
 // ipretinex.cc: Copyright (c) 2004-2010 Gabor Horvath <hgabor@rawtherapee.com>;
 //   adaptation 2015 Jacques Desmis <jdesmis@gmail.com>, 2015 Ingo Weyrich
@@ -11,7 +10,7 @@
 // rawimagesource.cc: Copyright (c) 2004-2010 Gabor Horvath <hgabor@rawtherapee.com>
 
 import { RetinexPanel, TITLE } from "./Panel";
-import { EXT_ID, STAGE_ID, derivedPatch, qualified, readParams, rederivePatch, resetPatch } from "./params";
+import { EXT_ID, STAGE_ID, qualified, readParams, resetPatch } from "./params";
 import { api, initRuntime, type DevelopView, type Host } from "./rt";
 import { retinexStage } from "./stage";
 import { forgetView, setView, setViewIterations } from "./view";
@@ -24,7 +23,7 @@ function reset(): void {
   const dev = api.stores.useDevelopStore.getState();
   dev.setDynParams(resetPatch());
   setView("standard");
-  void dev.commitEdit(`${TITLE} reset`);
+  void dev.commitEdit(`${TITLE} reset`, { detail: "All settings" });
 }
 
 const PREFIX = `${STAGE_ID}.`;
@@ -46,20 +45,16 @@ export function activate(host: Host): void {
     defaultDock: { module: "develop", direction: "right", width: 280 },
     modules: ["develop"],
     onReset: reset,
-    switch: { param: qualified("on"), patch: (_on, params) => derivedPatch(readParams(params)) },
+    switch: { param: qualified("on") },
   });
 
   unsubscribe?.();
   setViewIterations(readParams(host.stores.useDevelopStore.getState().paramBag).iterations);
-  // A bag whose derived values disagree with its edit (a preset or paste that
-  // carried only the edit, an edit from an older version) is re-derived live.
   unsubscribe = host.stores.useDevelopStore.subscribe((state: DevelopView, prev: DevelopView) => {
     const photo = state.photoId !== prev.photoId;
     if (photo) setView("standard");
     if (state.paramBag === prev.paramBag || (!photo && !ownChange(state.paramBag, prev.paramBag))) return;
     setViewIterations(readParams(state.paramBag).iterations);
-    const patch = rederivePatch(state.paramBag);
-    if (patch) state.setDynParams(patch);
   });
 }
 

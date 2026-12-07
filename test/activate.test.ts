@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import manifest from "../safelight.json";
 import pkg from "../package.json";
 import { PANEL_ID, activate, deactivate } from "../src/index";
-import { DEFAULT_PARAMS, drawCounts } from "../src/model";
-import { EXT_ID, STAGE_ID, derivedPatch, qualified, readParams } from "../src/params";
+import { DEFAULT_PARAMS } from "../src/model";
+import { EXT_ID, STAGE_ID, qualified } from "../src/params";
 import { fakeApi } from "./support/fake-api";
 
 describe("activate", () => {
@@ -15,16 +15,10 @@ describe("activate", () => {
     deactivate();
   });
 
-  it("declares the panel's switch on the effect's own param, with the values that go with it", () => {
+  it("declares the panel's switch on the effect's own param, which needs no patch: the stage derives the rest", () => {
     const rig = fakeApi();
     activate(rig.api);
-    const sw = rig.panels[0].switch;
-    expect(sw?.param).toBe(qualified("on"));
-    const on = sw?.patch?.(true, { [qualified("on")]: true });
-    expect(on).toEqual(derivedPatch(readParams({ [qualified("on")]: true })));
-    const off = sw?.patch?.(false, { [qualified("on")]: false });
-    expect(off).toEqual(derivedPatch(DEFAULT_PARAMS));
-    expect(Object.values(off ?? {}).filter((v) => v === undefined).length).toBeGreaterThan(0);
+    expect(rig.panels[0].switch).toEqual({ param: qualified("on") });
     deactivate();
   });
 
@@ -41,43 +35,13 @@ describe("activate", () => {
     expect(text).not.toMatch(/rawtherapee|darktable|lightroom|photoshop/i);
   });
 
-  it("re-derives the derived values of a pasted edit", () => {
+  it("never writes a derived value into the bag, whatever changes it", () => {
     const rig = fakeApi();
     activate(rig.api);
     rig.replace({ [qualified("on")]: true, [qualified("radius")]: 20 });
-    expect(rig.params()[qualified("p1Draws")]).toBe(drawCounts({ ...DEFAULT_PARAMS, on: true, radius: 20 }).p1Draws);
-    expect(Array.isArray(rig.params()[qualified("rtIt1")])).toBe(true);
-    deactivate();
-  });
-
-  it("re-derives a preset's stale derived values", () => {
-    const rig = fakeApi();
-    activate(rig.api);
-    rig.replace({ [qualified("on")]: true, [qualified("radius")]: 20, [qualified("rtIt1")]: new Array<number>(16).fill(0), [qualified("p1Draws")]: 3 });
-    expect(rig.params()[qualified("p1Draws")]).toBe(drawCounts({ ...DEFAULT_PARAMS, on: true, radius: 20 }).p1Draws);
-    expect((rig.params()[qualified("rtIt1")] as number[]).some((v) => v !== 0)).toBe(true);
-    deactivate();
-  });
-
-  it("leaves the bag alone when only other tools' keys change", () => {
-    const rig = fakeApi();
-    activate(rig.api);
-    deactivate();
-    rig.replace({ [qualified("on")]: true });
-    activate(rig.api);
-    rig.replace({ ...rig.params(), "other.tool.amount": 3 });
-    expect(rig.params()[qualified("p1Draws")]).toBeUndefined();
     rig.replace({ ...rig.params(), [qualified("strength")]: 30 });
-    expect(rig.params()[qualified("p1Draws")]).toBeGreaterThan(0);
+    expect(Object.keys(rig.params()).sort()).toEqual([qualified("on"), qualified("radius"), qualified("strength")].sort());
     deactivate();
-  });
-
-  it("stops re-deriving once deactivated", () => {
-    const rig = fakeApi();
-    activate(rig.api);
-    deactivate();
-    rig.replace({ [qualified("on")]: true });
-    expect(rig.params()[qualified("p1Draws")]).toBeUndefined();
   });
 
   it("resets the photo in one undo step", () => {
