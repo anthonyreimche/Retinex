@@ -62,7 +62,13 @@ export interface Rig {
   sourceArrives(): void;
   /** How many onSourcePixels listeners are subscribed. */
   sourceListeners(): number;
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
 }
+
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
 
 /** A curve editor's props, with the nodes its gestures make. */
 export type EditorProps = NodeCurveEditorCommonProps<CurvePoint> & { createNode?: (x: number, y: number) => CurvePoint };
@@ -77,7 +83,12 @@ export const PLOT: NodeCurvePlot = {
   y: (v) => 8 + (1 - v) * 122,
 };
 
-export function fakeApi(initial: Record<string, unknown> = {}): Rig {
+export function fakeApi(initial: Record<string, unknown> = {}, { language = "en", messages = {} as Record<string, string> } = {}): Rig {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
   const panels: PanelContribution[] = [];
   const stages: ProcessingStageContribution[] = [];
   const commits: string[] = [];
@@ -132,6 +143,13 @@ export function fakeApi(initial: Record<string, unknown> = {}): Rig {
 
   const host: Host = {
     react: React,
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
+    },
     registerPanel: (c) => void panels.push(c),
     registerProcessingStage: (c) => {
       stages.push(c);
@@ -167,6 +185,7 @@ export function fakeApi(initial: Record<string, unknown> = {}): Rig {
       for (const listener of [...sourceListeners]) listener(pixels);
     },
     sourceListeners: () => sourceListeners.size,
+    asked,
     editor: (label) => {
       const props = editorProps.get(label);
       if (!props) throw new Error(`no curve editor ${label}`);

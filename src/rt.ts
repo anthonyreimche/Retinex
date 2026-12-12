@@ -17,7 +17,7 @@ export interface DevelopStore {
   subscribe(listener: (state: DevelopView, prev: DevelopView) => void): () => void;
 }
 
-export type Host = Pick<SafelightAPI, "react" | "registerPanel" | "registerProcessingStage"> & {
+export type Host = Pick<SafelightAPI, "react" | "i18n" | "registerPanel" | "registerProcessingStage"> & {
   components: Pick<SafelightAPI["components"], "Slider" | "NodeCurveEditor">;
   ui: Pick<SafelightAPI["ui"], "Button" | "Field" | "NumberInput" | "Row" | "Section" | "SegmentedControl" | "Select" | "Stack" | "Toggle"> & {
     gradients: Pick<SafelightAPI["ui"]["gradients"], "hue">;

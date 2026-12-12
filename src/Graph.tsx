@@ -48,6 +48,7 @@ export function CurveGraph(props: GraphProps) {
   const { curve, flat, periodic, identity, hueBar } = props;
   const { NodeCurveEditor } = api.components;
   const { NumberInput, Row } = api.ui;
+  const t = api.i18n.useT();
   const [selected, setSelected] = React.useState(-1);
   const own = React.useRef<readonly number[] | null>(null);
   const seen = React.useRef<readonly number[]>(curve);
@@ -132,8 +133,8 @@ export function CurveGraph(props: GraphProps) {
       />
       {node ? (
         <Row gap={6}>
-          <NumberInput aria-label="Left tangent" value={node.left} min={0} max={1} step={0.01} onChange={(v) => tangents(v, node.right)} />
-          <NumberInput aria-label="Right tangent" value={node.right} min={0} max={1} step={0.01} onChange={(v) => tangents(node.left, v)} />
+          <NumberInput aria-label={t("Left tangent")} value={node.left} min={0} max={1} step={0.01} onChange={(v) => tangents(v, node.right)} />
+          <NumberInput aria-label={t("Right tangent")} value={node.right} min={0} max={1} step={0.01} onChange={(v) => tangents(node.left, v)} />
         </Row>
       ) : null}
     </div>

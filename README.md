@@ -65,6 +65,10 @@ to the type of its default (Control points, for the transmission map and gain
 transmission) starts it from that default. Needs Safelight
 3.2.10.
 
+## Languages
+
+From 1.2.0, on Safelight 3.2.11 or newer, the panel follows Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. Undo's step names stay in English, because they are saved with the edit.
+
 ## Notes
 
 - Heavy settings cost time: at a 4096-pixel render, the defaults take a few

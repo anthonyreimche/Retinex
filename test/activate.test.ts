@@ -27,7 +27,7 @@ describe("activate", () => {
     expect(PANEL_ID.startsWith(`${manifest.id}.`)).toBe(true);
     expect(STAGE_ID.startsWith(`${manifest.id}.`)).toBe(true);
     expect(pkg.version).toBe(manifest.version);
-    expect(manifest.minAppVersion).toBe("3.2.10");
+    expect(manifest.minAppVersion).toBe("3.2.11");
   });
 
   it("names no other program in what users read", () => {

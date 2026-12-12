@@ -103,6 +103,7 @@ export function RetinexPanel() {
   const scope = api.develop.useParamScope();
   const p = readParams(scope.getParams());
   const view = useView();
+  const t = api.i18n.useT();
   // A hint before the renderer holds the photo is dropped, so a panel open
   // before the photo hints again once the photo's source reaches the renderer.
   React.useEffect(() => {
@@ -114,15 +115,21 @@ export function RetinexPanel() {
 
   const current = (): Params => readParams(scope.getParams());
   const write = (next: Params, keys: readonly EditKey[]) => scope.setParams(editPatch(next, keys));
+  // Undo's step names are stored with the edit, so they stay English.
   const commit = (what: string, detail?: string) => scope.commit(`${TITLE}: ${what}`, detail ? { detail } : undefined);
+  const tip = (key: keyof typeof TIPS): string | undefined => {
+    const text = TIPS[key];
+    return text === undefined ? undefined : t(text);
+  };
+  const translated = (options: readonly { value: string; label: string }[]) => options.map((o) => ({ value: o.value, label: t(o.label) }));
 
   const slider = (key: NumericKey, disabled = false) => {
     const range = RANGES[key];
     return (
       <Slider
         key={key}
-        label={SLIDER_LABELS[key] ?? LABELS[key]}
-        title={TIPS[key]}
+        label={t(SLIDER_LABELS[key] ?? LABELS[key])}
+        title={tip(key)}
         disabled={disabled}
         value={p[key]}
         min={range.min}
@@ -136,12 +143,12 @@ export function RetinexPanel() {
   };
 
   const choice = <K extends "method" | "space" | "gamma" | "maskMethod">(key: K, options: { value: string; label: string }[]) => (
-    <Field key={key} label={LABELS[key]}>
+    <Field key={key} label={t(LABELS[key])}>
       <Select
-        ariaLabel={LABELS[key]}
-        title={TIPS[key]}
+        ariaLabel={t(LABELS[key])}
+        title={tip(key)}
         value={p[key]}
-        options={options}
+        options={translated(options)}
         onChange={(v) => {
           if (!options.some((o) => o.value === v)) return;
           write({ ...current(), [key]: v }, [key]);
@@ -155,15 +162,16 @@ export function RetinexPanel() {
     const value = p[key];
     const type = value[0] ?? 0;
     const label = LABELS[key];
+    const shown = t(label);
     const types = flat ? FLAT_TYPES : DIAGONAL_TYPES;
-    const typeName = (): string | undefined => types.find((t) => t.value === String(current()[key][0] ?? 0))?.label;
+    const typeName = (): string | undefined => types.find((o) => o.value === String(current()[key][0] ?? 0))?.label;
     return (
       <Stack key={key} gap={4}>
-        <Field label={label}>
+        <Field label={shown}>
           <Select
-            ariaLabel={`${label} type`}
+            ariaLabel={t("{curve} type", { curve: shown })}
             value={String(type)}
-            options={types}
+            options={translated(types)}
             onChange={(v) => {
               const picked = Number(v);
               if (picked === (current()[key][0] ?? 0)) return;
@@ -176,7 +184,7 @@ export function RetinexPanel() {
           parametric(key)
         ) : type !== 0 ? (
           <CurveGraph
-            label={label}
+            label={shown}
             curve={value}
             flat={flat}
             periodic={periodic}
@@ -206,7 +214,7 @@ export function RetinexPanel() {
         {PARAMETRIC.map((name, k) => (
           <Slider
             key={name}
-            label={name}
+            label={t(name)}
             value={Math.round(value[4 + k] ?? 0)}
             min={-100}
             max={100}
@@ -219,8 +227,8 @@ export function RetinexPanel() {
         {SPLITS.map(({ label, name }, k) => (
           <Slider
             key={name}
-            label={label}
-            title={name}
+            label={t(label)}
+            title={t(name)}
             value={Math.round((value[1 + k] ?? 0) * 100)}
             min={SPLIT_RANGE.min}
             max={SPLIT_RANGE.max}
@@ -250,8 +258,8 @@ export function RetinexPanel() {
         size="sm"
         value={advanced ? "advanced" : "standard"}
         options={[
-          { value: "standard", label: "Standard" },
-          { value: "advanced", label: "Advanced" },
+          { value: "standard", label: t("Standard") },
+          { value: "advanced", label: t("Advanced") },
         ]}
         onChange={(v) => {
           const on = v === "advanced";
@@ -278,12 +286,12 @@ export function RetinexPanel() {
         ) : null}
       </Stack>
       {advanced ? (
-        <Field label="Process">
+        <Field label={t("Process")}>
           <Select
-            ariaLabel="Process"
-            title={TIPS.view}
+            ariaLabel={t("Process")}
+            title={tip("view")}
             value={view}
-            options={VIEW_OPTIONS}
+            options={translated(VIEW_OPTIONS)}
             onChange={(v) => {
               const next = VIEWS.find((option) => option === v);
               if (next) setView(next);
@@ -292,7 +300,7 @@ export function RetinexPanel() {
         </Field>
       ) : null}
       {advanced ? (
-        <Section title="Mask">
+        <Section title={t("Mask")}>
           <Stack gap={6}>
             {choice("maskMethod", choiceOptions("maskMethod"))}
             {p.maskMethod !== "none" ? (
@@ -310,10 +318,10 @@ export function RetinexPanel() {
           </Stack>
         </Section>
       ) : null}
-      <Section title="Settings">
+      <Section title={t("Settings")}>
         <Stack gap={6}>
           {advanced ? (
-            <Section title="Equalizer">
+            <Section title={t("Equalizer")}>
               <Stack gap={6}>
                 {p.space === "lab" ? curve("lightnessCurve", false, false, 0) : curve("lightnessCurveHsl", false, false, 0)}
                 {plainView ? curve("hueCurve", true, true, 0.5, true) : null}
@@ -328,7 +336,7 @@ export function RetinexPanel() {
             </Section>
           ) : null}
           {advanced && !maskOrUnsharp ? (
-            <Section title="Tone mapping">
+            <Section title={t("Tone mapping")}>
               <Stack gap={2}>
                 {slider("iterations")}
                 {slider("scaleGradient", p.iterations <= 1)}
@@ -337,7 +345,7 @@ export function RetinexPanel() {
               </Stack>
             </Section>
           ) : null}
-          <Section title="Transmission">
+          <Section title={t("Transmission")}>
             <Stack gap={6}>
               {advanced && !maskOrUnsharp ? curve("transmissionCurve", true, false, 0) : null}
               <Stack gap={2}>
@@ -347,7 +355,7 @@ export function RetinexPanel() {
               {advanced && !maskOrUnsharp ? (
                 <Toggle
                   checked={p.median}
-                  label={LABELS.median}
+                  label={t(LABELS.median)}
                   onChange={(checked) => {
                     write({ ...current(), median: checked }, ["median"]);
                     commit(LABELS.median.toLowerCase());
@@ -356,7 +364,7 @@ export function RetinexPanel() {
               ) : null}
             </Stack>
           </Section>
-          <Section title="Gain and offset">
+          <Section title={t("Gain and offset")}>
             <Stack gap={6}>
               {curve("gainCurve", true, false, 0)}
               {plainView ? slider("offset") : null}
@@ -373,7 +381,7 @@ export function RetinexPanel() {
           commit("reset");
         }}
       >
-        Reset
+        {t("Reset")}
       </Button>
     </Stack>
   );
